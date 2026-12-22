@@ -1,0 +1,7 @@
+build/*
+!build/.gitkeep
+*.elf
+*.bin
+*.map
+*.o
+compile_flags.txt
