@@ -21,8 +21,9 @@ BUILD := build/$(PLATFORM)
 ifeq ($(PLATFORM),qemu)
 LINKER   := platform/qemu/linker/qemu.ld
 INCLUDES := -Iinclude -Iconfig -Iplatform/qemu/include
-SRCS_C   := kernel/main.c platform/qemu/src/uart.c
-SRCS_S   := arch/riscv/boot/start.S
+SRCS_C   := kernel/main.c platform/qemu/src/uart.c platform/qemu/src/timer.c \
+            arch/riscv/trap/trap.c
+SRCS_S   := arch/riscv/boot/start.S arch/riscv/trap/trap.S
 QEMU     ?= qemu-system-riscv32
 QEMU_FLAGS := -machine virt -cpu rv32 -m 128M -smp 1 -bios none -nographic
 else ifeq ($(PLATFORM),custom_core)
@@ -31,8 +32,8 @@ else
 $(error Unknown PLATFORM '$(PLATFORM)'. Use qemu or custom_core)
 endif
 
-OBJS := $(patsubst %.c,$(BUILD)/%.o,$(SRCS_C)) \
-        $(patsubst %.S,$(BUILD)/%.o,$(SRCS_S))
+OBJS := $(patsubst %.c,$(BUILD)/%.c.o,$(SRCS_C)) \
+        $(patsubst %.S,$(BUILD)/%.s.o,$(SRCS_S))
 ELF  := $(BUILD)/kernel.elf
 MAP  := $(BUILD)/kernel.map
 
@@ -44,11 +45,11 @@ $(ELF): $(OBJS) $(LINKER)
 	$(CC) $(LDFLAGS) -T $(LINKER) -Wl,-Map,$(MAP) -o $@ $(OBJS) -lgcc
 	$(SIZE) $@
 
-$(BUILD)/%.o: %.c
+$(BUILD)/%.c.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
-$(BUILD)/%.o: %.S
+$(BUILD)/%.s.o: %.S
 	@mkdir -p $(dir $@)
 	$(CC) $(ASFLAGS) $(INCLUDES) -c $< -o $@
 

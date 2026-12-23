@@ -21,6 +21,7 @@ SECTIONS
 
     .text : {
         KEEP(*(.text.start))
+        KEEP(*(.text.trap))
         *(.text .text.*)
     } > ram
 
@@ -35,6 +36,7 @@ SECTIONS
         *(.sdata .sdata.*)
         _data_end = .;
     } > ram
+    _data_lma = LOADADDR(.data);
 
     .bss (NOLOAD) : ALIGN(4) {
         _bss_start = .;

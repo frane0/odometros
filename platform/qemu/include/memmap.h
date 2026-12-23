@@ -7,6 +7,10 @@
 #define QEMU_PLIC_BASE      0x0c000000u
 #define QEMU_UART0_BASE     0x10000000u
 
+#define CLINT_MTIMECMP      (QEMU_CLINT_BASE + 0x4000u)
+#define CLINT_MTIME         (QEMU_CLINT_BASE + 0xbff8u)
+#define QEMU_TIMEBASE_HZ    10000000u
+
 /* NS16550 register offsets on virt are 1 byte apart. */
 #define UART_RBR_THR        0u
 #define UART_IER            1u

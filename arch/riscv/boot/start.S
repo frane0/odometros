@@ -3,22 +3,38 @@
     .type   _start, @function
 
 _start:
-    /* Boot stack sits at the top of RAM; see the platform linker script. */
+    /* Stack first so a trap can save a frame, then install mtvec. */
     la      sp, _stack_top
     addi    sp, sp, -16
 
-    /* QEMU loads the ELF, but BSS is ours to clear. */
+    la      t0, trap_entry
+    csrw    mtvec, t0
+
+    /* Copy .data if LMA and VMA ever diverge. Harmless when they match. */
+    la      t0, _data_lma
+    la      t1, _data_start
+    la      t2, _data_end
+1:
+    bgeu    t1, t2, 2f
+    lw      t3, 0(t0)
+    sw      t3, 0(t1)
+    addi    t0, t0, 4
+    addi    t1, t1, 4
+    j       1b
+
+2:
     la      t0, _bss_start
     la      t1, _bss_end
-1:
-    bgeu    t0, t1, 2f
+3:
+    bgeu    t0, t1, 4f
     sw      zero, 0(t0)
     addi    t0, t0, 4
-    j       1b
-2:
+    j       3b
+
+4:
     call    kmain
 
-3:
-    j       3b
+5:
+    j       5b
 
     .size   _start, . - _start
