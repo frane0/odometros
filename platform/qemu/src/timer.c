@@ -1,3 +1,4 @@
+#include "config.h"
 #include "csr.h"
 #include "memmap.h"
 #include "timer.h"
@@ -45,6 +46,11 @@ void timer_init(void)
     ticks = 0;
     interval = 0;
     clint_set_mtimecmp(~0ull);
+}
+
+void timer_start_tick(void)
+{
+    timer_start_periodic(QEMU_TIMEBASE_HZ / CONFIG_TICK_HZ);
 }
 
 void timer_start_periodic(uint32_t interval_cycles)

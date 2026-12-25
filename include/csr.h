@@ -17,6 +17,7 @@
 #define IRQ_MEI         11u
 
 #define EXC_ILLEGAL     2u
+#define EXC_ECALL_M     11u
 
 static inline uint32_t csr_read_mstatus(void)
 {

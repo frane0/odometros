@@ -1,5 +1,6 @@
 #include "console.h"
 #include "csr.h"
+#include "sched.h"
 #include "timer.h"
 #include "trap.h"
 
@@ -18,17 +19,13 @@ void trap_handler(struct trap_frame *frame)
 
         if (irq == IRQ_MTI) {
             timer_irq();
-            console_puts("tick ");
-            console_put_u32(timer_ticks());
-            console_puts("\n");
+            sched_on_tick();
             return;
         }
         if (irq == IRQ_MSI) {
-            console_puts("msi\n");
             return;
         }
         if (irq == IRQ_MEI) {
-            console_puts("mei\n");
             return;
         }
 
@@ -42,9 +39,12 @@ void trap_handler(struct trap_frame *frame)
     if (cause == EXC_ILLEGAL) {
         console_puts("illegal instruction caught mepc=");
         console_put_hex(frame->mepc);
-        console_puts(" mtval=");
-        console_put_hex(csr_read_mtval());
         console_puts("\n");
+        frame->mepc += 4;
+        return;
+    }
+
+    if (cause == EXC_ECALL_M) {
         frame->mepc += 4;
         return;
     }

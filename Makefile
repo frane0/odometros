@@ -21,9 +21,12 @@ BUILD := build/$(PLATFORM)
 ifeq ($(PLATFORM),qemu)
 LINKER   := platform/qemu/linker/qemu.ld
 INCLUDES := -Iinclude -Iconfig -Iplatform/qemu/include
-SRCS_C   := kernel/main.c platform/qemu/src/uart.c platform/qemu/src/timer.c \
+SRCS_C   := kernel/main.c kernel/task/task.c kernel/task/frame.c \
+            kernel/sched/sched.c kernel/time/time.c kernel/sync/mutex.c \
+            platform/qemu/src/uart.c platform/qemu/src/timer.c \
             arch/riscv/trap/trap.c
-SRCS_S   := arch/riscv/boot/start.S arch/riscv/trap/trap.S
+SRCS_S   := arch/riscv/boot/start.S arch/riscv/trap/trap.S \
+            arch/riscv/context/switch.S
 QEMU     ?= qemu-system-riscv32
 QEMU_FLAGS := -machine virt -cpu rv32 -m 128M -smp 1 -bios none -nographic
 else ifeq ($(PLATFORM),custom_core)

@@ -44,6 +44,7 @@ trap_entry:
 
     mv      a0, sp
     call    trap_handler
+    call    sched_switch_if_needed
 
     lw      t0, 120(sp)
     csrw    mepc, t0

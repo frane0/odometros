@@ -1,10 +1,17 @@
 #ifndef ODOMETROS_CONFIG_H
 #define ODOMETROS_CONFIG_H
 
-/* Phase 1 bring-up interval: 1 second on QEMU virt (10 MHz timebase).
- * The RTOS tick period is a Phase 2 decision gate.
- */
-#define CONFIG_BANNER "phase1"
-#define CONFIG_PHASE1_TICK_CYCLES 10000000u
+#define CONFIG_BANNER "phase2"
+
+/* Change only this value to retune the tick. Platforms convert Hz to cycles. */
+#define CONFIG_TICK_HZ 1000u
+
+#define CONFIG_MAX_TASKS 8u
+#define CONFIG_TASK_STACK_SIZE 1024u
+
+#define CONFIG_PRIO_IDLE 0u
+#define CONFIG_PRIO_LOW 1u
+#define CONFIG_PRIO_NORMAL 2u
+#define CONFIG_PRIO_HIGH 3u
 
 #endif
