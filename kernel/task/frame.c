@@ -5,6 +5,16 @@
 
 #include <stdint.h>
 
+/**
+ * @brief Build the initial trap frame for a newly created task.
+ *
+ * Places a 16-byte-aligned trap_frame at the top of the task stack, zeros
+ * it, then sets a0 to the task argument, ra to task_exit, mepc to the task
+ * entry, and mstatus so mret returns to machine mode with interrupts
+ * previously enabled. task->sp is left pointing at the frame.
+ *
+ * @param task Task whose stack and entry fields are already filled in.
+ */
 void trap_frame_init(struct tcb *task)
 {
     uint32_t top = (uint32_t)(task->stack + CONFIG_TASK_STACK_SIZE);

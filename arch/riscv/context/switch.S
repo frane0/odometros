@@ -4,6 +4,16 @@
     .type   sched_switch_if_needed, @function
     .type   sched_start_first, @function
 
+/**
+ * @brief Switch stacks if the scheduler requested a context switch.
+ *
+ * If sched_need_switch is clear, returns immediately. Otherwise clears the
+ * flag, saves the current sp into sched_current->sp when a current task
+ * exists, copies sched_next into sched_current, and loads sp from the new
+ * task. Called from trap_entry after trap_handler().
+ *
+ * No C parameters. Returns to trap_entry on the (possibly new) stack.
+ */
 sched_switch_if_needed:
     la      t0, sched_need_switch
     lw      t1, 0(t0)
@@ -24,6 +34,15 @@ sched_switch_if_needed:
 1:
     ret
 
+/**
+ * @brief Enter the first scheduled task.
+ *
+ * Loads sp from sched_current, restores mepc, mstatus, and the integer
+ * registers from that task's trap_frame, pops the 144-byte frame, and
+ * mret into the task entry. Called from sched_start(). Does not return.
+ *
+ * No C parameters.
+ */
 sched_start_first:
     la      t0, sched_current
     lw      t1, 0(t0)

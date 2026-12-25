@@ -2,6 +2,15 @@
     .globl  _start
     .type   _start, @function
 
+/**
+ * @brief Reset entry point.
+ *
+ * Sets the boot stack, installs trap_entry in mtvec, copies .data if the
+ * load and virtual addresses differ, clears .bss, then calls kmain(). If
+ * kmain returns, the hart spins forever.
+ *
+ * No C parameters. Does not return to a caller.
+ */
 _start:
     /* Stack first so a trap can save a frame, then install mtvec. */
     la      sp, _stack_top

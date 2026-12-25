@@ -3,6 +3,18 @@
     .align  2
     .type   trap_entry, @function
 
+/**
+ * @brief Machine-mode trap entry.
+ *
+ * Allocates a 144-byte trap_frame on the current stack, saves ra, gp, tp,
+ * the temporary, saved, and argument registers, plus mepc and mstatus.
+ * Passes the frame pointer in a0 to trap_handler(), then calls
+ * sched_switch_if_needed(). Restores mepc, mstatus, and the saved
+ * registers, pops the frame, and returns with mret.
+ *
+ * Entered from hardware via mtvec. No C parameters. Does not return to a
+ * C caller.
+ */
 trap_entry:
     addi    sp, sp, -144
 

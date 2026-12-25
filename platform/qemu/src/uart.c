@@ -3,16 +3,35 @@
 
 #include <stdint.h>
 
+/**
+ * @brief Write one byte to a memory-mapped device register.
+ *
+ * @param addr Physical MMIO address.
+ * @param value Byte to store.
+ */
 static inline void mmio_write8(uint32_t addr, uint8_t value)
 {
     *(volatile uint8_t *)addr = value;
 }
 
+/**
+ * @brief Read one byte from a memory-mapped device register.
+ *
+ * @param addr Physical MMIO address.
+ * @return Byte read from the device.
+ */
 static inline uint8_t mmio_read8(uint32_t addr)
 {
     return *(volatile uint8_t *)addr;
 }
 
+/**
+ * @brief Initialize the platform console UART.
+ *
+ * Programs QEMU virt UART0 for 8N1 with FIFOs enabled and interrupts
+ * disabled. Baud divisor is 1, which is sufficient for the virt model.
+ * Output is polled.
+ */
 void console_init(void)
 {
     uint32_t base = QEMU_UART0_BASE;
@@ -26,6 +45,13 @@ void console_init(void)
     mmio_write8(base + UART_MCR, 0x0b);
 }
 
+/**
+ * @brief Write one character to the console.
+ *
+ * Busy-waits until the UART transmit holding register is empty.
+ *
+ * @param c Character to send. Not translated.
+ */
 void console_putc(char c)
 {
     uint32_t base = QEMU_UART0_BASE;
@@ -35,6 +61,14 @@ void console_putc(char c)
     mmio_write8(base + UART_RBR_THR, (uint8_t)c);
 }
 
+/**
+ * @brief Write a NUL-terminated string to the console.
+ *
+ * Each '\n' is preceded by '\r' so terminals that expect CRLF advance
+ * correctly.
+ *
+ * @param s String to print. Must not be NULL.
+ */
 void console_puts(const char *s)
 {
     while (*s != '\0') {
@@ -45,6 +79,11 @@ void console_puts(const char *s)
     }
 }
 
+/**
+ * @brief Print an unsigned 32-bit value in decimal.
+ *
+ * @param value Number to print. Zero is printed as "0".
+ */
 void console_put_u32(uint32_t value)
 {
     char buf[10];
@@ -64,6 +103,11 @@ void console_put_u32(uint32_t value)
     }
 }
 
+/**
+ * @brief Print an unsigned 32-bit value as 0x followed by 8 hex digits.
+ *
+ * @param value Number to print.
+ */
 void console_put_hex(uint32_t value)
 {
     static const char hex[] = "0123456789abcdef";

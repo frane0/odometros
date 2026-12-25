@@ -3,32 +3,92 @@
 
 #include <stdint.h>
 
+/** Lifecycle state stored in struct tcb::state. */
 enum task_state {
-    TASK_UNUSED = 0,
-    TASK_READY,
-    TASK_RUNNING,
-    TASK_BLOCKED
+    TASK_UNUSED = 0, /**< Slot is free and may be reused by task_create(). */
+    TASK_READY,      /**< Eligible to run, waiting for the scheduler. */
+    TASK_RUNNING,    /**< Currently selected by the scheduler. */
+    TASK_BLOCKED     /**< Waiting on a delay or mutex. */
 };
 
+/**
+ * Task control block.
+ *
+ * One slot exists per CONFIG_MAX_TASKS entry. sp points at the saved
+ * trap_frame used by the context-switch assembly.
+ */
 struct tcb {
-    uint32_t *sp;
-    uint8_t *stack;
-    void (*entry)(void *);
-    void *arg;
-    const char *name;
-    uint32_t wake_tick;
-    uint8_t id;
-    uint8_t priority;
-    uint8_t base_priority;
-    uint8_t state;
+    uint32_t *sp;            /**< Saved stack pointer / trap frame address. */
+    uint8_t *stack;          /**< Base of this task's static stack buffer. */
+    void (*entry)(void *);   /**< Task entry function. */
+    void *arg;               /**< Argument passed to entry in a0. */
+    const char *name;        /**< Debug name; not copied. */
+    uint32_t wake_tick;      /**< Tick at which a delayed task becomes ready. */
+    uint8_t id;              /**< Index of this TCB in the task table. */
+    uint8_t priority;        /**< Current priority, possibly boosted by a mutex. */
+    uint8_t base_priority;   /**< Priority assigned at creation. */
+    uint8_t state;           /**< One of enum task_state. */
 };
 
+/**
+ * @brief Mark every task slot unused and bind static stacks.
+ *
+ * Must be called once before task_create(). Does not start any task.
+ */
 void task_init(void);
+
+/**
+ * @brief Create a ready task in the first free slot.
+ *
+ * Builds an initial trap frame so the first switch enters entry(arg) and
+ * returns through task_exit() if entry returns.
+ *
+ * @param name Debug name stored by pointer; the string must remain valid.
+ * @param entry Task body. Called with arg as its only argument.
+ * @param arg Opaque value passed to entry.
+ * @param priority Scheduling priority. Higher numbers run first.
+ * @return Task id in [0, CONFIG_MAX_TASKS) on success, or -1 if the table is full.
+ */
 int task_create(const char *name, void (*entry)(void *), void *arg, uint8_t priority);
+
+/**
+ * @brief Return the TCB of the currently running task.
+ *
+ * @return sched_current, or NULL before the scheduler has started.
+ */
 struct tcb *task_current(void);
+
+/**
+ * @brief Look up a task by id.
+ *
+ * @param id Task index previously returned by task_create().
+ * @return Pointer to the TCB, or NULL if id is out of range.
+ */
 struct tcb *task_get(uint8_t id);
+
+/**
+ * @brief Terminate the current task and switch away.
+ *
+ * Marks the current TCB TASK_UNUSED, requests a reschedule, and traps with
+ * ecall. Does not return. Also used as the return address of every task.
+ */
 void task_exit(void);
+
+/**
+ * @brief Give up the CPU so another ready task can run.
+ *
+ * If the current task is TASK_RUNNING it is moved to TASK_READY. Then a
+ * reschedule is requested and ecall enters the trap path.
+ */
 void task_yield(void);
+
+/**
+ * @brief Sleep the current task for a number of kernel ticks.
+ *
+ * Thin wrapper around time_delay().
+ *
+ * @param ticks Number of ticks to wait. 0 yields.
+ */
 void task_delay(uint32_t ticks);
 
 #endif

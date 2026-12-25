@@ -2,6 +2,11 @@
 #include "sched.h"
 #include "task.h"
 
+/**
+ * @brief Initialize a mutex to the unlocked state.
+ *
+ * @param m Mutex object to initialize. Must not be NULL.
+ */
 void mutex_init(struct mutex *m)
 {
     m->owner = 0;
@@ -9,6 +14,16 @@ void mutex_init(struct mutex *m)
     m->locked = 0;
 }
 
+/**
+ * @brief Acquire a mutex, blocking the current task if it is already held.
+ *
+ * If the lock is free, the caller becomes the owner and returns immediately.
+ * If it is held, a higher-priority caller boosts the owner's current
+ * priority, the caller is marked TASK_BLOCKED, and the function traps until
+ * the lock is released. After wakeup the caller takes ownership.
+ *
+ * @param m Mutex to lock. Must have been initialized with mutex_init().
+ */
 void mutex_lock(struct mutex *m)
 {
     struct tcb *self = task_current();
@@ -36,6 +51,15 @@ void mutex_lock(struct mutex *m)
     m->waiter = 0;
 }
 
+/**
+ * @brief Release a mutex held by the current task.
+ *
+ * Restores the caller's base priority, clears ownership, and if a waiter
+ * exists marks that waiter TASK_READY and requests a reschedule. The waiter
+ * takes the lock after it resumes inside mutex_lock().
+ *
+ * @param m Mutex to unlock. Must currently be held by the caller.
+ */
 void mutex_unlock(struct mutex *m)
 {
     struct tcb *self = task_current();
