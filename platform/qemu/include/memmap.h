@@ -19,6 +19,7 @@
 #define UART_MCR            4u
 #define UART_LSR            5u
 
+#define UART_LSR_DR         (1u << 0)
 #define UART_LSR_THRE       (1u << 5)
 #define UART_LCR_8N1        0x03u
 #define UART_LCR_DLAB       0x80u

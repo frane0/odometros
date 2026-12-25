@@ -118,3 +118,22 @@ void console_put_hex(uint32_t value)
         console_putc(hex[(value >> shift) & 0xfu]);
     }
 }
+
+/**
+ * @brief Read one received character if the UART has data.
+ *
+ * Non-blocking. Checks LSR data-ready and, if set, reads RBR.
+ *
+ * @param out Destination for the received byte. Must not be NULL.
+ * @return 1 if a byte was stored in out, or 0 if the RX FIFO is empty.
+ */
+int console_try_getc(char *out)
+{
+    uint32_t base = QEMU_UART0_BASE;
+
+    if ((mmio_read8(base + UART_LSR) & UART_LSR_DR) == 0) {
+        return 0;
+    }
+    *out = (char)mmio_read8(base + UART_RBR_THR);
+    return 1;
+}

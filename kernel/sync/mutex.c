@@ -74,3 +74,28 @@ void mutex_unlock(struct mutex *m)
         sched_request();
     }
 }
+
+/**
+ * @brief Remove a task from a mutex if it owns or waits on the lock.
+ *
+ * If the task owns the mutex, the lock is released and a waiter is woken.
+ * If the task is only waiting, the waiter slot is cleared.
+ *
+ * @param m Mutex to repair. Must not be NULL.
+ * @param task Task being removed. Must not be NULL.
+ */
+void mutex_abandon(struct mutex *m, struct tcb *task)
+{
+    if (m->waiter == task) {
+        m->waiter = 0;
+    }
+    if (m->owner == task) {
+        task->priority = task->base_priority;
+        m->locked = 0;
+        m->owner = 0;
+        if (m->waiter != 0) {
+            m->waiter->state = TASK_READY;
+            sched_request();
+        }
+    }
+}

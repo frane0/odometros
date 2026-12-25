@@ -23,12 +23,19 @@ LINKER   := platform/qemu/linker/qemu.ld
 INCLUDES := -Iinclude -Iconfig -Iplatform/qemu/include
 SRCS_C   := kernel/main.c kernel/task/task.c kernel/task/frame.c \
             kernel/sched/sched.c kernel/time/time.c kernel/sync/mutex.c \
+            kernel/kconsole.c app/shell/shell.c app/demo/demo.c \
             platform/qemu/src/uart.c platform/qemu/src/timer.c \
             arch/riscv/trap/trap.c
 SRCS_S   := arch/riscv/boot/start.S arch/riscv/trap/trap.S \
             arch/riscv/context/switch.S
 QEMU     ?= qemu-system-riscv32
-QEMU_FLAGS := -machine virt -cpu rv32 -m 128M -smp 1 -bios none -nographic
+# signal=off lets Ctrl+C reach the guest UART as 0x03. Ctrl-A C toggles
+# the monitor; Ctrl-A X quits QEMU.
+QEMU_FLAGS := -machine virt -cpu rv32 -m 128M -smp 1 -bios none \
+              -display none \
+              -chardev stdio,id=serial0,mux=on,signal=off \
+              -mon chardev=serial0,mode=readline \
+              -serial chardev:serial0
 else ifeq ($(PLATFORM),custom_core)
 $(error PLATFORM=custom_core is reserved for Phase 5)
 else

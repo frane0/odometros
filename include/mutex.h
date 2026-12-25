@@ -44,4 +44,15 @@ void mutex_lock(struct mutex *m);
  */
 void mutex_unlock(struct mutex *m);
 
+/**
+ * @brief Remove a task from a mutex if it owns or waits on the lock.
+ *
+ * Used when a task is killed so the mutex cannot keep a dangling owner or
+ * waiter pointer.
+ *
+ * @param m Mutex to repair. Must not be NULL.
+ * @param task Task being removed. Must not be NULL.
+ */
+void mutex_abandon(struct mutex *m, struct tcb *task);
+
 #endif

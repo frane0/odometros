@@ -91,4 +91,33 @@ void task_yield(void);
  */
 void task_delay(uint32_t ticks);
 
+/**
+ * @brief Return a short name for a task_state value.
+ *
+ * @param state One of enum task_state.
+ * @return Static string such as "ready" or "blocked". Unknown values
+ *         return "unknown".
+ */
+const char *task_state_name(uint8_t state);
+
+/**
+ * @brief Stop a task that is not the caller.
+ *
+ * Idle cannot be killed. If the target is the current task, this behaves
+ * like task_exit(). Otherwise the slot is marked unused and a reschedule
+ * is requested.
+ *
+ * @param id Task index returned by task_create().
+ * @return 0 on success, or -1 if the id is invalid or names idle.
+ */
+int task_kill(uint8_t id);
+
+/**
+ * @brief Find a live task by name.
+ *
+ * @param name Task name to search for. Must not be NULL.
+ * @return Matching TCB, or NULL if no live task has that name.
+ */
+struct tcb *task_find(const char *name);
+
 #endif
