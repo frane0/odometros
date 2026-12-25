@@ -6,8 +6,9 @@
 /**
  * @brief Initialize the platform console UART.
  *
- * On QEMU virt this programs UART0 for 8N1 with FIFOs enabled and
- * interrupts disabled. Output is polled.
+ * On QEMU virt this programs UART0. On the custom core this programs
+ * UART1, which currently carries both the shell and later telemetry.
+ * Output is polled.
  */
 void console_init(void);
 

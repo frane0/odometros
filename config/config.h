@@ -1,7 +1,7 @@
 #ifndef ODOMETROS_CONFIG_H
 #define ODOMETROS_CONFIG_H
 
-#define CONFIG_BANNER "phase3"
+#define CONFIG_BANNER "phase5"
 
 /* Change only this value to retune the tick. Platforms convert Hz to cycles. */
 #define CONFIG_TICK_HZ 1000u

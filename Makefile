@@ -1,6 +1,7 @@
 # Freestanding RTOS build. Run from WSL:
 #   cd /mnt/c/git/odometros && make PLATFORM=qemu
 #   make PLATFORM=qemu run
+#   make PLATFORM=custom_core
 
 PLATFORM ?= qemu
 CROSS    ?= riscv64-unknown-elf-
@@ -16,18 +17,21 @@ CFLAGS     := $(ARCH_FLAGS) -msmall-data-limit=0 -ffreestanding -fno-builtin \
 ASFLAGS    := $(ARCH_FLAGS) -msmall-data-limit=0 -g
 LDFLAGS    := $(ARCH_FLAGS) -nostdlib -nostartfiles -Wl,--gc-sections
 
+KERNEL_C := kernel/main.c kernel/task/task.c kernel/task/frame.c \
+            kernel/sched/sched.c kernel/time/time.c kernel/sync/mutex.c \
+            kernel/kconsole.c kernel/console_fmt.c \
+            app/shell/shell.c app/demo/demo.c \
+            arch/riscv/trap/trap.c
+KERNEL_S := arch/riscv/boot/start.S arch/riscv/trap/trap.S \
+            arch/riscv/context/switch.S
+
 BUILD := build/$(PLATFORM)
 
 ifeq ($(PLATFORM),qemu)
 LINKER   := platform/qemu/linker/qemu.ld
 INCLUDES := -Iinclude -Iconfig -Iplatform/qemu/include
-SRCS_C   := kernel/main.c kernel/task/task.c kernel/task/frame.c \
-            kernel/sched/sched.c kernel/time/time.c kernel/sync/mutex.c \
-            kernel/kconsole.c app/shell/shell.c app/demo/demo.c \
-            platform/qemu/src/uart.c platform/qemu/src/timer.c \
-            arch/riscv/trap/trap.c
-SRCS_S   := arch/riscv/boot/start.S arch/riscv/trap/trap.S \
-            arch/riscv/context/switch.S
+SRCS_C   := $(KERNEL_C) platform/qemu/src/uart.c platform/qemu/src/timer.c
+SRCS_S   := $(KERNEL_S)
 QEMU     ?= qemu-system-riscv32
 # signal=off lets Ctrl+C reach the guest UART as 0x03. Ctrl-A C toggles
 # the monitor; Ctrl-A X quits QEMU.
@@ -37,7 +41,13 @@ QEMU_FLAGS := -machine virt -cpu rv32 -m 128M -smp 1 -bios none \
               -mon chardev=serial0,mode=readline \
               -serial chardev:serial0
 else ifeq ($(PLATFORM),custom_core)
-$(error PLATFORM=custom_core is reserved for Phase 5)
+LINKER   := platform/custom_core/linker/custom_core.ld
+INCLUDES := -Iinclude -Iconfig -Iplatform/custom_core/include
+SRCS_C   := $(KERNEL_C) platform/custom_core/src/uart.c \
+            platform/custom_core/src/timer.c
+SRCS_S   := $(KERNEL_S)
+HEX      := $(BUILD)/kernel.hex
+BIN      := $(BUILD)/kernel.bin
 else
 $(error Unknown PLATFORM '$(PLATFORM)'. Use qemu or custom_core)
 endif
@@ -47,9 +57,12 @@ OBJS := $(patsubst %.c,$(BUILD)/%.c.o,$(SRCS_C)) \
 ELF  := $(BUILD)/kernel.elf
 MAP  := $(BUILD)/kernel.map
 
-.PHONY: all clean run dump
+.PHONY: all clean run dump hex
 
 all: $(ELF)
+ifeq ($(PLATFORM),custom_core)
+all: hex
+endif
 
 $(ELF): $(OBJS) $(LINKER)
 	$(CC) $(LDFLAGS) -T $(LINKER) -Wl,-Map,$(MAP) -o $@ $(OBJS) -lgcc
@@ -63,8 +76,20 @@ $(BUILD)/%.s.o: %.S
 	@mkdir -p $(dir $@)
 	$(CC) $(ASFLAGS) $(INCLUDES) -c $< -o $@
 
+ifeq ($(PLATFORM),qemu)
 run: $(ELF)
 	$(QEMU) $(QEMU_FLAGS) -kernel $(ELF)
+endif
+
+ifeq ($(PLATFORM),custom_core)
+$(BIN): $(ELF)
+	$(OBJCOPY) -O binary $< $@
+
+$(HEX): $(BIN)
+	python3 tools/image/elf2hex.py $(BIN) $(HEX)
+
+hex: $(HEX)
+endif
 
 dump: $(ELF)
 	$(OBJDUMP) -d -S $(ELF)
