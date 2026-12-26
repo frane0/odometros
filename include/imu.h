@@ -15,8 +15,8 @@ struct imu_sample {
 /**
  * @brief Reset and configure the IMU.
  *
- * On the custom core this talks to the BNO055 on UART0. On QEMU it
- * installs a stub that returns zeros.
+ * On the custom core this talks to the BNO055 over the bus selected by
+ * CONFIG_IMU_BUS. On QEMU it installs a stub that returns zeros.
  *
  * @return 0 on success, or -1 if the sensor did not respond.
  */

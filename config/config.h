@@ -21,4 +21,9 @@
 #define CONFIG_FUSION_ALPHA_Q16 45875  /* 0.70 */
 #define CONFIG_ODOM_PERIOD_TICKS 20u
 
+/* BNO055 transport on the custom core. Rebuild after changing this. */
+#define CONFIG_IMU_BUS_UART 0
+#define CONFIG_IMU_BUS_I2C  1
+#define CONFIG_IMU_BUS      CONFIG_IMU_BUS_I2C
+
 #endif

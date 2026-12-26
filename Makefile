@@ -13,7 +13,8 @@ SIZE    := $(CROSS)size
 
 ARCH_FLAGS := -march=rv32im_zicsr_zicntr -mabi=ilp32 -mcmodel=medany
 CFLAGS     := $(ARCH_FLAGS) -msmall-data-limit=0 -ffreestanding -fno-builtin \
-              -ffunction-sections -fdata-sections -Wall -Wextra -Werror -O2 -g
+              -ffunction-sections -fdata-sections -Wall -Wextra -Werror -O2 -g \
+              -MMD -MP
 ASFLAGS    := $(ARCH_FLAGS) -msmall-data-limit=0 -g
 LDFLAGS    := $(ARCH_FLAGS) -nostdlib -nostartfiles -Wl,--gc-sections
 
@@ -46,10 +47,17 @@ QEMU_FLAGS := -machine virt -cpu rv32 -m 128M -smp 1 -bios none \
 else ifeq ($(PLATFORM),custom_core)
 LINKER   := platform/custom_core/linker/custom_core.ld
 INCLUDES := -Iinclude -Iconfig -Iplatform/custom_core/include
+# CONFIG_IMU_BUS in config.h selects I2C (default) or the kept UART path.
+IMU_BUS  := $(shell sed -n "s/^\#define[[:space:]][[:space:]]*CONFIG_IMU_BUS[[:space:]][[:space:]]*//p" config/config.h | tr -d '\r')
+ifeq ($(IMU_BUS),CONFIG_IMU_BUS_UART)
+IMU_SRCS := platform/custom_core/src/imu_bus.c drivers/imu/bno055.c
+else
+IMU_SRCS := platform/custom_core/src/i2c.c drivers/imu/bno055.c
+endif
 SRCS_C   := $(KERNEL_C) platform/custom_core/src/uart.c \
             platform/custom_core/src/timer.c platform/custom_core/src/irq.c \
             platform/custom_core/src/gpio.c platform/custom_core/src/quad.c \
-            platform/custom_core/src/imu_bus.c drivers/imu/bno055.c
+            $(IMU_SRCS)
 SRCS_S   := $(KERNEL_S)
 HEX      := $(BUILD)/kernel.hex
 BIN      := $(BUILD)/kernel.bin
@@ -80,6 +88,8 @@ $(BUILD)/%.c.o: %.c
 $(BUILD)/%.s.o: %.S
 	@mkdir -p $(dir $@)
 	$(CC) $(ASFLAGS) $(INCLUDES) -c $< -o $@
+
+-include $(OBJS:.o=.d)
 
 ifeq ($(PLATFORM),qemu)
 run: $(ELF)
