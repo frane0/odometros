@@ -2,6 +2,8 @@
 #include "console.h"
 #include "csr.h"
 #include "demo.h"
+#include "gpio.h"
+#include "irq.h"
 #include "kconsole.h"
 #include "sched.h"
 #include "shell.h"
@@ -39,6 +41,8 @@ void kmain(void)
     task_init();
     sched_init();
     demo_init();
+    gpio_init();
+    irq_init();
     kconsole_init();
 
     console_puts(CONFIG_BANNER);

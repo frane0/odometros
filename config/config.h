@@ -14,4 +14,11 @@
 #define CONFIG_PRIO_NORMAL 2u
 #define CONFIG_PRIO_HIGH 3u
 
+/* Placeholder robot geometry. Change after measuring the chassis. */
+#define CONFIG_WHEEL_RADIUS_Q16 2097   /* 0.032 m */
+#define CONFIG_TRACK_WIDTH_Q16  7864   /* 0.120 m */
+#define CONFIG_COUNTS_PER_REV   1440
+#define CONFIG_FUSION_ALPHA_Q16 45875  /* 0.70 */
+#define CONFIG_ODOM_PERIOD_TICKS 20u
+
 #endif

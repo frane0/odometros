@@ -2,6 +2,7 @@
 #include "console.h"
 #include "demo.h"
 #include "kconsole.h"
+#include "odometry.h"
 #include "shell.h"
 #include "task.h"
 #include "time.h"
@@ -48,7 +49,8 @@ static void cmd_help(void)
     kconsole_puts("  low     start the low demo task\n");
     kconsole_puts("  rr_a    start the rr_a demo task\n");
     kconsole_puts("  rr_b    start the rr_b demo task\n");
-    kconsole_puts("  Ctrl+C  stop demo tasks\n");
+    kconsole_puts("  odom    start the odometry task\n");
+    kconsole_puts("  Ctrl+C  stop demo and odometry tasks\n");
 }
 
 /**
@@ -137,6 +139,7 @@ static void shell_interrupt(uint32_t *len)
 
     kconsole_puts("^C\n");
     killed = demo_kill_all();
+    killed += odometry_stop();
     if (killed > 0) {
         kconsole_puts("stopped ");
         kconsole_put_u32((uint32_t)killed);
@@ -171,6 +174,19 @@ static void shell_exec(const char *line)
     if (str_eq(line, "high") || str_eq(line, "low") ||
         str_eq(line, "rr_a") || str_eq(line, "rr_b")) {
         cmd_start(line);
+        return;
+    }
+    if (str_eq(line, "odom")) {
+        int id = odometry_start();
+
+        if (id == -2) {
+            kconsole_puts("odom already running\n");
+        } else if (id < 0) {
+            kconsole_puts("task table full\n");
+        } else {
+            kconsole_puts("started odom\n");
+            task_yield();
+        }
         return;
     }
     kconsole_puts("unknown command: ");
