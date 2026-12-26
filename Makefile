@@ -2,6 +2,7 @@
 #   cd /mnt/c/git/odometros && make PLATFORM=qemu
 #   make PLATFORM=qemu run
 #   make PLATFORM=custom_core
+#   make PLATFORM=neorv32
 
 PLATFORM ?= qemu
 CROSS    ?= riscv64-unknown-elf-
@@ -61,8 +62,25 @@ SRCS_C   := $(KERNEL_C) platform/custom_core/src/uart.c \
 SRCS_S   := $(KERNEL_S)
 HEX      := $(BUILD)/kernel.hex
 BIN      := $(BUILD)/kernel.bin
+else ifeq ($(PLATFORM),neorv32)
+LINKER   := platform/neorv32/linker/neorv32.ld
+INCLUDES := -Iinclude -Iconfig -Iplatform/neorv32/include
+# Same SoC map as custom_core. CONFIG_IMU_BUS still selects I2C or UART.
+IMU_BUS  := $(shell sed -n "s/^\#define[[:space:]][[:space:]]*CONFIG_IMU_BUS[[:space:]][[:space:]]*//p" config/config.h | tr -d '\r')
+ifeq ($(IMU_BUS),CONFIG_IMU_BUS_UART)
+IMU_SRCS := platform/neorv32/src/imu_bus.c drivers/imu/bno055.c
 else
-$(error Unknown PLATFORM '$(PLATFORM)'. Use qemu or custom_core)
+IMU_SRCS := platform/neorv32/src/i2c.c drivers/imu/bno055.c
+endif
+SRCS_C   := $(KERNEL_C) platform/neorv32/src/uart.c \
+            platform/neorv32/src/timer.c platform/neorv32/src/irq.c \
+            platform/neorv32/src/gpio.c platform/neorv32/src/quad.c \
+            $(IMU_SRCS)
+SRCS_S   := $(KERNEL_S)
+HEX      := $(BUILD)/kernel.hex
+BIN      := $(BUILD)/kernel.bin
+else
+$(error Unknown PLATFORM '$(PLATFORM)'. Use qemu, custom_core or neorv32)
 endif
 
 OBJS := $(patsubst %.c,$(BUILD)/%.c.o,$(SRCS_C)) \
@@ -74,6 +92,9 @@ MAP  := $(BUILD)/kernel.map
 
 all: $(ELF)
 ifeq ($(PLATFORM),custom_core)
+all: hex
+endif
+ifeq ($(PLATFORM),neorv32)
 all: hex
 endif
 
@@ -106,8 +127,18 @@ $(HEX): $(BIN)
 hex: $(HEX)
 endif
 
+ifeq ($(PLATFORM),neorv32)
+$(BIN): $(ELF)
+	$(OBJCOPY) -O binary $< $@
+
+$(HEX): $(BIN)
+	python3 tools/image/elf2hex.py $(BIN) $(HEX)
+
+hex: $(HEX)
+endif
+
 dump: $(ELF)
 	$(OBJDUMP) -d -S $(ELF)
 
 clean:
-	rm -rf build/qemu build/custom_core
+	rm -rf build/qemu build/custom_core build/neorv32

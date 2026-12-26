@@ -19,8 +19,9 @@ int odometry_stop(void);
 /**
  * @brief Odometry task body.
  *
- * Initializes sensors, then periodically reads encoders and the IMU,
- * updates the Q16.16 pose, and prints a telemetry line.
+ * Initializes sensors, calibrates gyro bias, then periodically reads
+ * encoders and the IMU, updates the Q16.16 pose, and prints a telemetry
+ * line.
  *
  * @param arg Unused.
  */

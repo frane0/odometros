@@ -27,6 +27,7 @@ def main() -> int:
     run(["wsl", "-e", "bash", "-lc",
          "cd /mnt/c/git/odometros && bash tests/kernel/test_qemu.sh"])
     run([sys.executable, str(ROOT / "tests" / "unit" / "test_elf2hex.py")])
+    run([sys.executable, str(ROOT / "tests" / "unit" / "test_odom_ref.py")])
     run([sys.executable, str(ROOT / "tests" / "kernel" / "test_serial.py")])
     print("PASS phase6")
     return 0
