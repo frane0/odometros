@@ -1,0 +1,846 @@
+\documentclass[11pt,a4paper]{article}
+
+% =====================================================================
+%   PAKETLER (Önce paketler yüklenmelidir)
+% =====================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,left=2.7cm,right=2.7cm,top=2.8cm,bottom=2.8cm,headsep=12pt,headheight=14pt]{geometry}
+\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
+\IfFileExists{lmodern.sty}{\usepackage{microtype}}{\usepackage[expansion=false]{microtype}}
+
+\usepackage{etoolbox}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage[inkscapelatex=false]{svg}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{titling}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise]{cleveref}
+\usepackage{csquotes}
+\usepackage{setspace}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage[numbers,sort&compress]{natbib}
+
+\usepackage[turkish,english]{babel}
+
+%\usepackage[final]{changes} %disable review notes
+\usepackage[draft, commandnameprefix=always]{changes}
+\definechangesauthor[name={Erkan Uslu}, color={purple}]{EU}
+\definechangesauthor[name={Ahmet Hakan Ergun}, color={blue}]{AHE}
+
+% =====================================================================
+%   KONTROL BAYRAĞI / CONTROL FLAG
+% =====================================================================
+%   DİL VE DERS BAYRAĞI:
+%     1 = Türkçe kapak / üst bilgi / başlıklar ve BLM3010 -- Bilgisayar Projesi
+%     0 = İngilizce kapak / üst bilgi / başlıklar ve BLM9000 -- Bitirme Çalışması
+%    Aşağıdaki DILBAYRAGI{1} kısmını dersinize göre 0 ya da 1 olarak derse göre seçiniz
+% -------------------------------------------------------------
+\def\DILBAYRAGI{1}
+
+\newtoggle{TURKCE}
+\newtoggle{BLMUC}
+
+\ifnum\DILBAYRAGI=1
+  \toggletrue{TURKCE}
+  \toggletrue{BLMUC}
+  \selectlanguage{turkish}
+\else
+  \togglefalse{TURKCE}
+  \togglefalse{BLMUC}
+  \selectlanguage{english}
+\fi
+
+% --- Dil bayrağına göre İçindekiler / Şekil / Tablo başlıkları ---
+\iftoggle{TURKCE}{
+  \renewcommand{\contentsname}{İçindekiler}
+  \renewcommand{\listfigurename}{Şekiller}
+  \renewcommand{\listtablename}{Tablolar}
+  \renewcommand{\figurename}{Şekil}
+  \renewcommand{\tablename}{Tablo}
+}{
+  \renewcommand{\contentsname}{Contents}
+  \renewcommand{\listfigurename}{List of Figures}
+  \renewcommand{\listtablename}{List of Tables}
+  \renewcommand{\figurename}{Figure}
+  \renewcommand{\tablename}{Table}
+}
+
+% =====================================================================
+%   RENK PALETİ
+% =====================================================================
+\definecolor{anacolor}{RGB}{0,0,0}
+\definecolor{vurgucolor}{RGB}{0,0,0}
+\definecolor{acikgri}{RGB}{245,245,245}
+\definecolor{kodgri}{RGB}{250,250,250}
+\definecolor{cizgi}{RGB}{0,0,0}
+
+% =====================================================================
+%   BAŞLIK BİÇİMLERİ
+% =====================================================================
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{anacolor}}
+  {\thesection}{0.6em}{}
+  [\vspace{-2pt}{\color{cizgi}\titlerule[1.1pt]}]
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{anacolor!85!black}}
+  {\thesubsection}{0.6em}{}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{vurgucolor}}
+  {\thesubsubsection}{0.6em}{}
+
+\titlespacing*{\section}{0pt}{22pt}{12pt}
+\titlespacing*{\subsection}{0pt}{14pt}{8pt}
+\titlespacing*{\subsubsection}{0pt}{10pt}{6pt}
+
+% =====================================================================
+%   ÜST / ALT BİLGİ (HEADER / FOOTER)
+% =====================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\fancyhead[L]{\small\color{gray}\projebasligikisa}
+\fancyhead[R]{\small\color{gray}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\color{gray}\thepage}
+
+\fancypagestyle{ilksayfa}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\color{gray}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.3pt}
+}
+
+% =====================================================================
+%   KOD BLOKLARI (listings)
+% =====================================================================
+\lstdefinestyle{kodstil}{
+  backgroundcolor=\color{kodgri},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{anacolor}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{vurgucolor},
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{cizgi},
+  framesep=6pt,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b
+}
+\lstset{style=kodstil}
+
+% =====================================================================
+%   BİLGİ KUTUSU
+% =====================================================================
+\newtcolorbox{bilgikutu}[1][]{
+  colback=acikgri, colframe=anacolor,
+  boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\color{white}, colbacktitle=anacolor,
+  #1
+}
+
+% =====================================================================
+%   KAPAK SAYFASI METİNLERİ / COVER PAGE TEXT
+% =====================================================================
+\newcommand{\txtUniversite}{\iftoggle{TURKCE}{YILDIZ TEKNİK ÜNİVERSİTESİ}{YILDIZ TECHNICAL UNIVERSITY}}
+\newcommand{\txtFakulte}{\iftoggle{TURKCE}{ELEKTRİK-ELEKTRONİK FAKÜLTESİ}{Faculty of Electrical and Electronics}}
+\newcommand{\txtBolum}{\iftoggle{TURKCE}{Bilgisayar Mühendisliği Bölümü}{Department of Computer Engineering}}
+
+\newcommand{\txtRaporTuru}{%
+  \iftoggle{BLMUC}{%
+    \iftoggle{TURKCE}{BLM3010 -- Bilgisayar Projesi}{BLM3010 -- Computer Project}%
+  }{%
+    \iftoggle{TURKCE}{BLM9000 -- Bitirme Çalışması}{BLM9000 -- Graduation Thesis}%
+  }%
+}
+
+\newcommand{\txtOgrenciNo}{\iftoggle{TURKCE}{Öğrenci No}{Student ID}}
+\newcommand{\txtDanismanEt}{\iftoggle{TURKCE}{Danışman}{Advisor}}
+\newcommand{\txtAyYil}{\iftoggle{TURKCE}{Aralık 2026}{December 2026}}
+
+% =====================================================================
+%   BAŞLIK / YAZAR BİLGİLERİ
+% =====================================================================
+\newcommand{\projebasligikisa}{\txtRaporTuru}
+
+\title{\vspace{-1.2cm}
+  {\color{anacolor}\rule{\linewidth}{1.3pt}}\\[10pt]
+  {\Huge\bfseries\color{anacolor} RISC-V RTOS}\\[6pt]
+  {\large\color{vurgucolor} Alt Başlık / İngilizce Başlık (isteğe bağlı)}\\[10pt]
+  {\color{anacolor}\rule{\linewidth}{1.3pt}}\\[4pt]
+  {\normalsize \txtBolum\ -- \txtRaporTuru}
+}
+
+\author{
+  \large \textbf{Ahmet Hakan ERGÜN} \\[2pt]
+  \small \txtOgrenciNo: 22011034\\[10pt]
+  \large \textbf{\txtDanismanEt:} Dr. Öğr. Üyesi Erkan USLU \\[14pt]
+  \normalsize \txtUniversite \\
+  \normalsize \txtFakulte\ -- \txtBolum
+}
+
+\date{\normalsize \txtAyYil}
+
+% =====================================================================
+%   BELGE BAŞLANGICI
+% =====================================================================
+\begin{document}
+
+\pagenumbering{gobble}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{0.5cm}
+
+\resizebox{5cm}{!}{\includegraphics{assets/logo.png}}\\[1cm]
+
+{\large \txtUniversite}\\[2pt]
+{\large \txtFakulte}\\[2pt]
+{\large \txtBolum}\\[2.2cm]
+
+{\color{anacolor}\rule{0.85\linewidth}{1.4pt}}\\[14pt]
+{\Huge\bfseries\color{anacolor} RISC-V RTOS}\\[14pt]
+{\color{anacolor}\rule{0.85\linewidth}{1.4pt}}\\[1.6cm]
+
+{\Large \txtRaporTuru}\\[2.2cm]
+
+\begin{tabular}{c}
+\large \textbf{Ahmet Hakan ERGÜN} \\
+\small \txtOgrenciNo: 22011034
+\end{tabular}\\[1.4cm]
+
+\begin{tabular}{c}
+\large \textbf{\txtDanismanEt} \\
+Dr. Öğr. Üyesi Erkan USLU
+\end{tabular}
+
+\vfill
+
+{\normalsize \txtAyYil}\\[0.6cm]
+
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+% ---------------- ÖZET VE ABSTRACT ----------------
+\section*{Özet}
+\addcontentsline{toc}{section}{Özet}
+Özet bölümü final raporunda yazılacaktır.
+
+\vspace{6pt}
+\noindent\textbf{Anahtar Kelimeler:} Anahtar kelime 1, Anahtar kelime 2, Anahtar kelime 3
+
+\vspace{1cm}
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+The abstract section will be written in the final report.
+
+\vspace{6pt}
+\noindent\textbf{Keywords:} Keyword 1, Keyword 2, Keyword 3
+
+\newpage
+% ---------------- İÇİNDEKİLER ----------------
+\selectlanguage{turkish}
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% =====================================================================
+%   BÖLÜM-1: GİRİŞ
+% =====================================================================
+
+% changes ornekleri
+% \chadded[id=EU, comment={ekleme yapılması uygun}]{eklenecek metin}
+% \chdeleted[id=AHE, comment={çıkarılması uygun}]{silinecek metin}
+% \chreplaced[id=EU, comment={değiştirilmesi uygun}]{güncelleme}{değiştirilecek metin}
+% \chhighlight[id=AHE, comment={güzel bir yorum}]{vurgulanacak metin}
+% \chcomment[id=EU]{yorum}
+
+\section{Giriş}
+\label{sec:giris}
+
+Bu proje raporu, RISC-V tabanlı bir işlemci, bu işlemcide çalışacak bir RTOS sistemi ve hepsinin üstünde çalışacak bir uygulama yazılımı önermektedir. Bu sistem için yapılan literatür taraması, sistem analizi ve tasarımı, mevcut çözümlerle karşılaştırılması ve sonuç bölümlerini içermektedir. Halihazırda bulunmayan bölümler raporun final aşamasında eklenecektir.
+
+\subsection{Amaç ve Kapsam}
+\label{subsec:amac_kapsam}
+
+
+RISC-V mimarisi modüler yapısı ve kolayca konfigüre edilebilir olmasıyla son yıllarda özellikle gömülü cihazlar ve mikroişlemcilerde büyük bir hızla yaygınlaşmaya başladı. Robotik, Nesnelerin İnterneti (Internet of Things - IoT), havacılık, otomasyon, savunma sanayii gibi çok çeşitli alanlarda kullanılan bu cihazların birçoğunda kritik zamanlama gerektiren görevler vardır. Bu nedenle cihazların büyük bir çoğunluğunda Gerçek Zamanlı İşletim Sistemi (Real-Time Operating System - RTOS) çalıştırılmaktadır. Bu işletim sistemleri kritik görevlerin belirlenen zamanda gerçekleştirileceğinin garantisini veren özelleşmiş yazılımlardır. Bu projenin amacı da RISC-V mimarisine sahip bir işlemcide çalışacak olan bir RTOS tasarlamak ve geliştirmektir.
+
+Projenin öncelikli hedefi, görev yönetimi ve kaynak izolasyonu yeteneklerine sahip bir RTOS altyapısı oluşturmak ve bu altyapı üzerinde çalışacak bir kullanıcı uygulaması tasarlamaktır. Bu uygulamanın, tekerlek encoderi ve Ataletsel Ölçüm Birimi (Inertial Measurement Unit - IMU) sensörlerinden kesme (interrupt) tabanlı olarak gerçek zamanlı veri okuması, bu verileri sabit noktalı (fixed-point) çarpma ve bölme işlemleriyle işleyerek sistemin hareket/konum (odometri) bilgisini hesaplaması ve sonucu bir seri Giriş/Çıkış (Input/Output - I/O) portu üzerinden dışarıya yayınlaması amaçlanmaktadır.
+
+Proje kapsamında öncelikle ayrıntılı bir literatür taraması yapılarak güncel çalışmalarda kullanılan teknolojiler ve metotlar incelenecektir. Ardından yapılacak sistem analizi ve tasarımlarından sonra, ilk olarak uygulamaya özel bir RISC-V işlemci çekirdeği bir Donanım Tanımlama Dili (Hardware Description Language - HDL) ortamında tasarlanarak Alanda Programlanabilir Kapı Dizisi (Field Programmable Gate Array - FPGA) üzerinde gerçeklenecektir. Sonrasında bu işlemci üzerinde görev yönetimi ve kaynak izolasyonu yeteneklerine sahip bir RTOS geliştirilecek, RTOS'un test ve doğrulaması tamamlandıktan sonra ilgili cihaz sürücüleri ve kullanıcı uygulaması sisteme entegre edilecektir. Açık kaynaklı bir RISC-V işlemci çekirdeği ise karşılaştırma amacıyla kullanılacaktır. Son aşamada elde edilen performans ve zamanlama verileri literatürdeki diğer akademik çalışmalar, alternatif RTOS çözümleri ve farklı mimariler ile karşılaştırmalı olarak analiz edilecektir.
+
+Proje, geliştirilecek RTOS'un görev yalıtımı, zamanlama davranışı ve sensör verilerinin işlenmesindeki başarımını değerlendirmek üzere aşağıdaki araştırma sorularına yanıt aramaktadır:
+
+
+\begingroup
+\renewcommand{\labelenumi}{AS\arabic{enumi}.}
+\begin{enumerate}
+  \item Geliştirilen RTOS, RISC-V işlemci üzerinde görevlerin bellek ve donanım kaynaklarına erişimini yalıtarak yetkisiz erişimleri engelleyebilir mi?
+  \item Aynı iş yükü ve eşdeğer deney koşulları altında, uygulamaya özel RISC-V çekirdeğinin kesme gecikmesi, görev geçiş süresi ve zamanlama jitter'ı açık kaynaklı karşılaştırma çekirdeğinden nasıl farklılaşmaktadır; sistem görev son teslim zamanlarını (deadline) karşılayabilmekte midir?
+  \item Encoder ve IMU verilerinden fixed-point aritmetik ile hesaplanan odometri, kayan noktalı referans sonuca göre kabul edilebilir doğruluğu sağlarken hedef işlemcideki zamanlama ve kaynak kısıtlarını karşılayabilir mi?
+\end{enumerate}
+\endgroup
+
+Bu sorular doğrultusunda aşağıdaki sınanabilir hipotezler oluşturulmuştur:
+
+%\begin{enumerate}[label=H\arabic*.]
+\begingroup
+\renewcommand{\labelenumi}{H\arabic{enumi}.}
+\begin{enumerate}
+  \item RTOS'ta U modu ve PMP donanımı ile uygulanan erişim denetimi, yetkisiz erişim girişimlerinde \%100 engelleme oranı (tüm ihlallerde PMP Access Fault istisnası üretimi) sağlarken, yetkili işlemlerin \%100 işlevsel doğrulukla yürütülmesine olanak tanır.
+  \item Eşdeğer saat frekansı, yazılım yapılandırması ve iş yükü altında, geliştirdiğimiz RISC-V çekirdeği açık kaynaklı karşılaştırma çekirdeğine kıyasla \%20 daha az mantık elemanı (Logic Element - LE) içerir ve \%20 daha düşük kesme gecikmesi ile \%15 daha düşük görev geçiş süresi sağlar.
+  \item Sistem \%0 sensör veri kaybı, \%1 tepe zamanlama jitter'ı ve \%0 son teslim zamanı kaçırma oranları ile çalışır.
+  \item Q16.16 sabit noktalı aritmetik ile gerçekleştirilen odometri hesabı, aynı sensör girdileriyle çalıştırılan IEEE-754 kayan noktalı referans uygulamaya kıyasla 0 aritmetik taşma, en fazla $10^{-3}\text{ m}$ (1 mm) maksimum konum hatası ve en fazla $0.01\text{ rad}$ maksimum yönelim hatası sınırları içinde kalır.
+\end{enumerate}
+\endgroup
+Hipotezler görev yalıtımı ve yetkisiz erişim testleri, kesme ve görev zamanlaması ölçümleri ile aynı sensör girdileri üzerindeki odometri hata ve kaynak kullanımı karşılaştırmaları aracılığıyla değerlendirilecektir.
+
+
+\subsection{Literatür Analizi}
+\label{subsec:literatur}
+RISC-V, temel komut kümesi ile isteğe bağlı eklentileri ve farklı mikro-mimari gerçekleştirimlerini birbirinden ayıran modüler bir Komut Kümesi Mimarisi (Instruction Set Architecture - ISA) olarak gömülü sistemler için farklı işlemci tasarımlarına olanak tanımaktadır. Bununla birlikte, aynı ISA'yı uygulayan çekirdeklerin performansı, yazılım desteği ve kullanılabilir eklentileri birbirinden farklı olabilir. Lazzeri ve diğerleri altı RISC-V çekirdeğini CoreMark, Geekbench 6 ve SPEC CPU 2017 gibi kıyaslamalarla değerlendirirken, sonuçların incelenen çekirdek, yazılım yığını ve yapılandırmalarla sınırlı olduğunu vurgulamaktadır \citep{lazzeri2026cores}. RISC-V'yi gerçek zamanlı mikrodenetleyiciler bağlamında inceleyen Balas ve Benini ise CV32E40P üzerinde FreeRTOS portunu optimize ederek ortalama context-switch süresinde \%25, ortalama kesme gecikmesinde \%33 ve en kötü durum kesme gecikmesinde \%20 iyileşme bildirmiştir \citep{balas2021rtmcu}. Bu sonuçlar, işlemci seçiminin yanı sıra ISA eklentilerinin, kesme mekanizmasının ve RTOS portunun da zamanlama davranışını belirlediğini göstermektedir \citep{riscvUnprivileged}.
+
+Gerçek zamanlı sistemlerde zamanlayıcı, görevlerin önceliklerini ve işlemci süresini görev dönemleri, yürütme süreleri ve son teslim zamanlarına göre yönetir. Liu ve Layland'ın sabit öncelikli Oransal Monotonik (Rate Monotonic - RM) yaklaşımında görevin önceliği periyoduna göre belirlenir ve daha kısa periyotlu görevlere daha yüksek öncelik verilir. Dinamik öncelikli Önce En Yakın Teslim Zamanı (Earliest Deadline First - EDF) yaklaşımında ise öncelik, görevlerin yaklaşan son teslim zamanlarına (deadline) göre en yakın deadline'a sahip göreve en büyük öncelik verilecek şekilde çalışma sırasında güncellenir. Bu analizler, yöntemlerin hangi varsayımlar altında değerlendirilebileceğine ilişkin temel çerçeveyi sunar \citep{liu1973scheduling}. FreeRTOS üzerinde EDF ve RM'yi sentetik görev kümeleriyle karşılaştıran Rinku ve AshaRani deadline kaçırma oranını (son teslim zamanını aşan görevlerin oranı), ortalama bekleme süresini (görevlerin hazır oldukları andan çalışmaya başlayana kadar geçen ortalama süre), context-switch sayısını (işlemcinin bir görevden diğerine geçiş sayısı) ve işlemci kullanımını (işlemcinin görev yürütmekle geçirdiği zaman oranı) ölçmüştür \citep{rinku2024scheduling}. Fakat çalışma RISC-V donanımında bir kıyaslama değildir. RISC-V tarafında ise farklı çalışmalar kesme gecikmesini (kesmenin oluşması ile işlenmeye başlanması arasındaki süreyi), görev geçişi gecikmesini (bir görevden diğerine geçiş için gereken süreyi), işletim sistemi yanıt süresini (bir olayın oluşması ile sistemin buna yanıt vermesi arasındaki süreyi) ve gerçek-zamanlılık davranışını (görevlerin son teslim zamanlarına uyup uymadığını) ölçmektedir. Bu nedenle zamanlama metotlarının teorik özellikleri ile ölçülmüş maliyetleri ayrı değerlendirilmelidir \citep{balas2021rtmcu,yoo2024benchmark}.
+
+
+Robotik uygulamalar açısından Friedl ve Bader'in micro-ROS çalışması projeye doğrudan yakın bir örnektir: RISC-V işlemcili ESP32-C6 üzerinde RTOS çalıştıran bir mikrodenetleyicide IMU ve odometri verileriyle hareket kontrolünü ele alır. Çalışmada 115200 baud seri bağlantı üzerinden 10 Hz'de yürütülen ölçümlerde odometri mesajı alım aralığının ortalaması 99.998 ms, standart sapması 5.63 ms ve tepe-tepe jitter değeri 52 ms olarak raporlanmıştır. Bu çalışma sensör, RTOS ve robotik uygulama katmanlarının bütünleştirilebildiğini göstermesi bakımından önemlidir ancak kısa kapsamlıdır ve sonuçları geliştirilecek özel RTOS'un başarımıyla doğrudan karşılaştırılamaz \citep{friedl2025microros}.
+
+Encoder çözünürlüğü ve IMU birleştirmesinin etkisini inceleyen Ler ve diğerleri, farklı Devir Başına Darbe (Pulses Per Revolution - PPR) değerlerini tekerlek odometrisi ve IMU ile birleştirilmiş Genişletilmiş Kalman Filtresi (Extended Kalman Filter - EKF) tabanlı sistemlerde karşılaştırmıştır. Çalışmanın sonuçları, encoder çözünürlüğünü artırmanın odometrik sürüklenmeyi azalttığını, IMU katkısının ise güzergâha bağlı olduğunu ve daha düşük odometri hatasının her durumda daha kararlı Uyarlamalı Monte Carlo Konumlandırma (Adaptive Monte Carlo Localization - AMCL) konumlandırması sağlamadığını göstermektedir \citep{ler2026odometry}. Brückner ve diğerlerinin 9 eksenli IMU verilerinden yönelim kestirimi için geliştirdiği Kalman filtresi çalışması ise fixed-point dönüşümünün işlem gecikmesi ve doğrulukla ilişkisini farklı işlemci platformlarında inceler. Yazarların sonuçları fixed-point'in her işlemcide daha hızlı olmadığını, en uygun sayı gösteriminin hedef mimariye bağlı olduğunu ortaya koyar. Bu çalışma encoder-IMU odometrisiyle aynı algoritmayı değerlendirmediğinden, fixed-point'in genel üstünlüğünü savunmak için değil, hedef RISC-V çekirdeğinde gecikme, sayısal hata ve taşma davranışının ölçülmesi gerektiğini desteklemektedir \citep{bruckner2013fixedpoint}.
+
+Bu projede güvenlik, öncelikle RTOS çekirdeği ile kullanıcı görevleri ve görevlerin eriştiği kaynaklar arasında yalıtım sağlanması bağlamında ele alınmaktadır. Odometri uygulamasındaki bir hata ya da yetkisiz erişim girişimi başka bir görevin belleğini, RTOS durumunu veya çevre birimlerini bozarak sensör verilerinin işlenmesini ve kontrol çıktılarının güvenilirliğini etkileyebilir. Bu nedenle tasarlanacak erişim denetiminin yetkisiz bellek ve donanım erişimlerini engellemesi, izin verilen işlemlerin ise doğru biçimde sürdürülmesi hedeflenmektedir. Çalışmanın güvenlik kapsamı bu görev ve kaynak yalıtımı hedefiyle sınırlıdır. Tam kapsamlı bir güvenlik sertifikasyonu veya saldırılara karşı mutlak koruma iddiası taşımamaktadır.
+
+RISC-V'da yazılım ve donanım güvenliğinin temeli, uygulanmakta olan ayrıcalık modlarının ve eklentilerin doğru anlaşılmasına dayanır. RISC-V Unprivileged ISA ve Privileged Architecture spesifikasyonları temel komutları, makine ve kullanıcı modlarını, Kontrol ve Durum Yazmacı (Control and Status Register - CSR) durumunu, kesme ve istisna yönetimini ve Fiziksel Bellek Koruması (Physical Memory Protection - PMP) davranışını tanımlar. \citep{riscvPrivileged,riscvUnprivileged}. RISC-V için geliştirilen Keystone \citep{lee2020keystone}, enclave tabanlı bir Güvenli Yürütme Ortamı (Trusted Execution Environment - TEE) çerçevesi sunarken LIRA-V \citep{shepherd2021lirav}, kısıtlı cihazlarda uzaktan doğrulama ve güvenli iletişim için PMP ile salt okunur belleği kullanan bir yaklaşım ortaya koyar. Daha yeni $\mu$TEE çalışması \citep{cilardo2026mutee}, mikrodenetleyici sınıfı RISC-V platformunda yaşam döngüsü güvenliğini ele alır ve çözümünü Arm TrustZone-M ile temel PMP yaklaşımları dâhil farklı seçeneklerle karşılaştırır. Donanım/yazılım ortak tasarımlı görev izolasyonu çalışması da güvenlik mekanizmalarının donanım alanı maliyetinin (kullanılan mantık elemanı ve bellek kaynakları) ve görev geçişi maliyetinin (mevcut görevin bağlamını kaydedip sıradaki görevi çalıştırmaya başlamak için gereken süre veya işlemci çevrimi sayısı) ölçülmesi gerektiğine örnek oluşturmaktadır \citep{malenko2019security}.
+
+Güvenilir işletim sistemi tasarımında biçimsel doğrulama da önemli bir araştırma eksenidir. seL4 çalışması, mikroçekirdeğin soyut belirtiminden C uygulamasına uzanan biçimsel doğrulama yaklaşımını ortaya koyar. İspatın kapsamı derleyici, assembly kodu ve donanımın doğruluğu gibi varsayımlara bağlıdır. seL4'ün güncel genel bakış belgesi capability modeli, güvenlik ve gerçek zamanlılık özelliklerini tamamlayıcı biçimde açıklar ancak bu kaynaklar RISC-V üzerinde geliştirilen bu projenin doğrudan performans karşılaştırmaları değildir \citep{klein2009sel4,heiser2026sel4}. SLOPE çalışması ise RISC-V mikrodenetleyici çevresinde performans izleme, yürütme izi, zaman yönetimi, hata yönetimi ve loglama donanımları ile yazılım sürücülerini ele alır. Bu çalışmalar, görev yalıtımı ve zamanlama ölçümlerinin doğrulanması için ilgili fikirler sunsa da aynı RTOS ve uygulama iş yükü üzerinde doğrudan bir kıyaslama sağlamaz \citep{slope2024}.
+
+İncelenen kaynaklar RISC-V çekirdek ve yazılım yığını karşılaştırmalarını, RTOS zamanlama ölçümlerini, robotikte sensör entegrasyonunu, fixed-point hesaplamayı ve güvenlik/izolasyon mekanizmalarını ayrı ayrı ele almaktadır. Buna karşılık bu kaynak kümesinde, görev ve kaynak izolasyonu sağlayan bir RISC-V RTOS'un kesme tabanlı tekerlek encoderi ve IMU verilerini fixed-point işlemlerle odometriye dönüştürüp sonucu seri arayüzden yayımlamasını, aynı iş yükü ve ölçütlerle değerlendiren bir çalışma bulunmamaktadır. Bu nedenle projenin katkısı, söz konusu bileşenleri bir araya getirerek görev geçişi ve kesme gecikmesi, zamanlama jitter'ı ve son teslim zamanı başarımı, işlemci/bellek kullanımı ile odometri doğruluğunu birlikte ölçmek ve simülatör sonuçlarını donanım üzerindeki ölçümlerden ayrı yorumlamak olacaktır \citep{friedl2025microros,balas2021rtmcu,yoo2024benchmark,mixedplatform2023,lazzeri2026cores,ler2026odometry,bruckner2013fixedpoint}.
+
+% =====================================================================
+%   BÖLÜM-2: SİSTEM ANALİZİ VE FİZİBİLİTE
+% =====================================================================
+\newpage
+\section{Sistem Analizi ve Fizibilite}
+\label{sec:analiz_fizibilite}
+Bu bölüm, projenin sistem analizini ve fizibilite çalışmasını içermektedir. Sistemde kullanılabilecek farklı yöntemler, tasarım modelleri, yazılım ve donanımlar için çeşitli seçenekler sunulmuş ve bu seçenekler arasından yapılan seçimler gerekçelendirilmiştir.
+\subsection{Sistem Analizi}
+\label{subsec:sistem_analizi}
+Bu çalışmanın sistem analizi aşamasında, proje hedeflerine ve mevcut kaynaklara göre aşağıdaki temel kararlar alınmıştır. Projenin ana ürünü, FPGA üzerinde çalıştırılacak ve proje kapsamında sıfırdan geliştirilecek bir RISC-V işlemci çekirdeği ile bu çekirdek üzerinde çalışacak RTOS'tur. Karşılaştırma için açık kaynaklı NEORV32 çekirdeği kullanılacak ve gerekli olmayan çevre birimleri devre dışı bırakılarak iki çekirdeğin ortak yazılım/ISA gereksinimleri eşleştirilecektir \citep{neorv32}.
+Tablo~\ref{tab:temel_tasarim_kararlari}, bu kararları ve doğrulama gerekçelerini özetlemektedir.
+
+\begin{table}[H]
+\centering
+\caption{Sistem analizi aşamasında alınan temel tasarım kararları.}
+\label{tab:temel_tasarim_kararlari}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.8cm} X p{4.2cm}@{}}
+\toprule
+Karar alanı & Alınan karar & Gerekçe ve doğrulama \\
+\midrule
+FPGA platformu & DE0 ve DE2 kartları arasından DE2 seçilmiştir. & DE2 ekibin elinde bulunduğundan yeni kart maliyeti oluşmayacaktır, DE0'a kıyasla daha fazla FPGA mantık kaynağı sağlar. \\
+Proje işlemcisi & RISC-V çekirdeği sıfırdan geliştirilecektir. & Bu tercih, çekirdek tasarımını projenin ana çıktısı yapar. İşlevsel doğrulama önce simülasyonda, ardından DE2 üzerinde yapılacaktır. \\
+Karşılaştırma işlemcisi & NEORV32 açık kaynaklı çekirdeği kullanılacaktır. & Kullanılmayan SoC çevre birimleri kapatılacak; ortak ISA özellikleri, uygulama, giriş verisi ve ölçüm koşulları eşleştirilecektir. \\
+Uygulama aritmetiği & Odometri uygulamasında fixed-point aritmetik kullanılacaktır. & Floating-point birimi proje kapsamına alınmayarak çekirdek donanımı sade tutulacaktır. Sayısal doğruluk ve taşma davranışı ayrıca ölçülecektir. \\
+Doğrulama yaklaşımı & Simülasyon, FPGA geliştirmesini destekleyecek, fiziksel FPGA ana uygulama ve ölçüm platformu olacaktır. & Simülasyon işlevsel hataları erken yakalamak için, FPGA ise gerçek çevre birimi etkileşimi ve zamanlama ölçümleri için kullanılacaktır. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+FPGA seçenekleri mevcut olma, teknik kapasite ve ek maliyet ölçütlerine göre değerlendirilmiştir. DE0 kartı EP3C16 tabanlı ve 15.408 logic elementlidir. DE2 kartı Cyclone II EP2C35 ve 33.216 LE içerir. DE2-115, EP4CE115 ile 114.480 LE sunar ancak ekipte bulunmadığından satın alma seçeneği elenmiştir \citep{terasicDE0,terasicDE2,terasicDE2115,cycloneIIHandbook}.
+
+\subsubsection{Hedef RISC-V Yapılandırması}
+\label{subsubsec:riscv_yapilandirmasi}
+Proje çekirdeği için RV32I taban alınmış; fixed-point odometri, RTOS ayrıcalık yönetimi ve ölçüm gereksinimleri doğrultusunda aşağıdaki yapılandırma seçilmiştir. \texttt{Zicsr} eklentisi Kontrol-Durum Yazmaçları (Control-Status Registers - CSR) erişim komutlarını sağlar, ayrıcalıklı trap ve kesme yönetimi için gereklidir. Bununla birlikte \texttt{Zicsr} tek başına kesme kaynağı veya zamanlayıcı oluşturmaz: bu işlevler çekirdeğin platform tasarımındaki timer ve kesme denetleyicisiyle sağlanacaktır. \texttt{M} eklentisi sabit noktalı hesaplamalarda kullanılacak tam sayı çarpma/bölme komutlarını donanımda yürütür. Fixed-point matematik M olmadan da yazılım yordamlarıyla uygulanabilir, ancak bu projede ölçülecek çekirdek performansı nedeniyle M seçilmiştir \citep{riscvUnprivileged,riscvPrivileged}.
+Tablo~\ref{tab:riscv_uzantilari}, seçilen ISA eklentileri ile ayrıcalık ve bellek koruma özelliklerini özetlemektedir.
+
+\begin{table}[H]
+\centering
+\caption{Proje çekirdeği için seçilen ISA ve ayrıcalık özellikleri.}
+\label{tab:riscv_uzantilari}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.7cm} p{2.9cm} X@{}}
+\toprule
+Öğe & Proje kararı & Gerekçe / kapsam \\
+\midrule
+RV32I & Seçildi & 32-bit gömülü sistem için temel tamsayı komut kümesidir. \\
+M & Seçildi & Fixed-point işlemlerde kullanılacak tam sayı çarpma ve bölme komutlarını sağlar. \\
+Zicsr & Seçildi & CSR erişimleri; trap, kesme ve işlemci durumunun yönetimi için kullanılır. \\
+M modu & Seçildi & Açılış kodu, ayrıcalıklı RTOS çekirdeği ve trap/kesme yönetimi bu modda çalışacaktır. \\
+U modu ve PMP & Seçildi & Kullanıcı görevlerini ayrıcalıksız çalıştırma ve bellek bölgelerine donanım tabanlı erişim denetimi sağlar. \\
+Zicntr & Ölçüm için eklenecek & Cycle/instret sayaçları, çekirdek çevrimlerinin ölçülmesini kolaylaştırır. Sayaç ölçümleri dış zaman ölçümüyle çapraz doğrulanacaktır. \\
+Zifencei & İlk sürümde zorunlu değil, gereksinim oluşursa eklenecek & FENCE.I, belleğe yazılan yeni/değiştirilmiş komutların aynı donanım iş parçacığı (hardware thread - hart) tarafından yürütülmeden önce görünür olmasını sağlar. Sabit firmware ve çalışma sırasında kod üretmeyen sistemde gerekli değildir, önyükleyiciyle kod yükleme veya çalışma anında kod değiştirme gereksinimi ortaya çıkarsa değerlendirilir. \\
+A, C, F ve D & İlk sürümde kapsam dışı & Tek çekirdekli yapı için atomik eklenti başlangıç hedefi değildir, C ek decoder doğrulaması gerektirir. F/D ise fixed-point hedefi için gerekli değildir ve ek donanım/bağlam durumu getirir. Gereksinim oluşursa yeniden değerlendirilir. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Bu yapılandırmada başlangıç hedefi olarak \texttt{Zicntr}, \texttt{M} ve \texttt{Zicsr} eklentileri ile M/U ayrıcalık modları ve PMP desteği belirlenmiştir. Ayrıcalık modları ve PMP, standart harf eklentileriyle aynı türden özellikler değildir. \texttt{Zifencei} ilk sürümün zorunlu kapsamına alınmamıştır, yalnızca çalışma sırasında komut belleğinin değiştirilmesi veya belleğe yüklenen yeni kodun yürütülmesi gereksinimi ortaya çıkarsa eklenecektir. NEORV32 karşılaştırmasında kullanılacak ortak yazılım iş yükünü destekleyen eşdeğer özellikler etkinleştirilecek, işlemciye özgü ek özellikler karşılaştırma sonucuna karıştırılmayacaktır. Nihai derleyici \texttt{-march} ayarı ve ayrıcalık yapılandırması prototip doğrulaması sırasında kayda geçirilecektir \citep{riscvUnprivileged,riscvPrivileged,riscvCounters,neorv32}.
+
+\subsubsection{Gereksinim Analizi}
+\label{subsubsec:gereksinim_analizi}
+Gereksinimler, proje hedeflerini ve sistem tasarımı/deney aşamalarında doğrulanacak özellikleri tanımlar. DE2 platformu, sıfırdan geliştirilecek çekirdek, NEORV32 karşılaştırma kolu ve fixed-point aritmetik kararlaştırılmıştır. Görev periyotları, örnekleme hızları ve sayısal zamanlama eşikleri sensör ve RTOS seçimleri tamamlandıktan sonra belirlenecek; karşılaştırmalı deneylerden önce sabitlenerek iki çekirdekte aynı iş yüküne uygulanacaktır.
+Tablo~\ref{tab:sistem_gereksinimleri}, işlevsel ve işlevsel olmayan gereksinimleri ve bunların doğrulama yöntemlerini listelemektedir.
+
+\begin{table}[H]
+\centering
+\caption{Sistemin işlevsel ve işlevsel olmayan gereksinimleri.}
+\label{tab:sistem_gereksinimleri}
+\small
+\begin{tabularx}{\textwidth}{@{}p{1.2cm} X p{3.4cm}@{}}
+\toprule
+No. & Gereksinim & Doğrulama yöntemi \\
+\midrule
+İG-1 & İşlemci, açılış kodunu çalıştırmalı ve istisna/kesme girişlerini tanımlı işleyebilmelidir. & Önyükleme ve kesme testleri \\
+İG-2 & RTOS, görev oluşturma, hazır/bloklu durumları, öncelik tabanlı kesmeli zamanlama ve görev bağlamı değiştirme işlevlerini sağlamalıdır. & Birim testleri ve zaman damgalı izler \\
+İG-3 & RTOS, görevlerin bellek ve donanım kaynaklarına erişimini denetlemelidir. U modu ve PMP kullanılacaktır. & Yetkili/yetkisiz erişim testleri \\
+İG-4 & Encoder ve IMU'dan örnekler alınmalı; veri kaybı, taşma veya hatalı örnek durumu tespit edilebilmelidir. & Bilinen giriş dizileri ve örnek kayıtları \\
+İG-5 & Encoder ve IMU girdilerinden fixed-point odometri hesaplanmalı, sonuçlar aynı girdilerle çalışan kayan noktalı yazılım referansıyla karşılaştırılmalıdır. & Sayısal hata ve taşma analizi \\
+İG-6 & Zaman damgası, durum bilgisi ve odometri sonucu seri çıkıştan izlenebilir bir biçimde yayımlanmalıdır. & Alıcı uçta paket/çıktı doğrulaması \\
+İG-7 & Uygulamaya özel ve açık kaynaklı çekirdekler aynı yazılım iş yükü, giriş verisi ve ölçüm yöntemiyle karşılaştırılmalıdır. & Tekrarlanabilir karşılaştırmalı deney \\
+İOG-1 & Kesme gecikmesi, görev geçiş süresi, jitter, son teslim zamanı başarımı, veri kaybı, fixed-point sayısal hatası ve FPGA kaynak kullanımı tanımlı yöntemlerle ölçülüp raporlanmalıdır. Sayısal performans hedefleri pilot ölçümden sonra, karşılaştırmalı deney başlamadan önce belirlenecektir. & Tekrarlı ölçüm ve ölçüt raporu \\
+İOG-2 & Sonuçlar, saat frekansı, çekirdek yapılandırması, derleyici seçenekleri ve iş yükü kaydedilerek yeniden üretilebilir olmalıdır. & Yapılandırma ve deney kayıtlarının incelenmesi \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Girdi, Çıktı ve Veri Akışı}
+\label{subsubsec:girdi_cikti}
+Encoderin A/B quadrature işaretleri Genel Amaçlı Giriş/Çıkış (General Purpose Input/Output - GPIO) kesme girişlerinde izlenerek darbe sayısı ve dönüş yönü belirlenir. IMU verileri seri iletişimle alınır. Bilgisayara telemetri ve IMU haberleşmesinde aynı seri haberleşme protokolünün kullanılması implementasyonu sadeleştirir fakat iki bağlantı için ayrı kanallar kullanılması gerekir. Zaman damgalı sensör örnekleri odometri uygulamasına aktarılır.
+
+Floating-point yerine fixed-point seçilmesinin nedeni, tasarlanan çekirdeğe kayan nokta birimi ekleme zorunluluğunu ortadan kaldırmak ve uygulamanın tamsayı veri yolu üzerinde çalışmasını sağlamaktır. Donanım destekli floating-point için F/D eklentileri ve ek işlemci kaynakları gerekir. Yazılım emülasyonu ise kayan noktalı işlemleri yine tamsayı komutlarıyla yürütüp işlem yükünü artırabilir. Bu nedenle floating-point ana uygulama yolu olmayacaktır. Aynı girişleri işleyen floating-point yazılım referansı yalnızca fixed-point sayısal hata ve taşma analizinde kullanılacaktır, algoritma ve ölçekleme tasarım aşamasında seçilecektir.
+Tablo~\ref{tab:haberlesme_secimleri}, sensörler ve telemetri için değerlendirilen haberleşme seçenekleri ile seçilen bağlantıları göstermektedir.
+
+\begin{table}[H]
+\centering
+\caption{Girdi ve çıktı bağlantıları için haberleşme seçenekleri ve seçilen yöntemler.}
+\label{tab:haberlesme_secimleri}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.5cm} X X@{}}
+\toprule
+Bağlantı & Seçenekler & Seçilen yöntem \\
+\midrule
+Encoder & Quadrature A/B, tek kanallı darbe & A/B işaretleri GPIO kesmeleriyle izlenir, kenar sayımı ve faz ilişkisiyle dönüş yönü belirlenir. \\
+IMU & I2C / UART / SPI & BNO055 için UART, 115200 bps, 8N1. \\
+Bilgisayar telemetrisi & UART / SPI / Ethernet & Ayrı UART kanalı, IMU ile aynı haberleşme protokolünün kullanılması implementasyonu kolaylaştırır. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{RTOS Tasarım Seçenekleri}
+\label{subsubsec:rtos_secimleri}
+RTOS için öncelik tabanlı kesmeli zamanlama, U modu ve PMP ile kaynak yalıtımı ve periyodik timer tick seçilmiştir. Tablo~\ref{tab:rtos_alternatifleri}, seçilen yaklaşımları ve değerlendirilen alternatifleri karşılaştırmaktadır.
+
+\begin{table}[H]
+\centering
+\caption{RTOS tasarım kararları ve değerlendirilen alternatifler.}
+\label{tab:rtos_alternatifleri}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.2cm} p{3.7cm} X p{1.6cm}@{}}
+\toprule
+Karar alanı & Seçenek & Değerlendirme & Durum \\
+\midrule
+Zamanlama & İşbirlikçi round-robin & Uygulaması basittir; uzun süren görevler tepki süresini bozabilir. & Değerlendirildi \\
+Zamanlama & Öncelik tabanlı kesmeli zamanlama & Kesmelere hızlı yanıt ve görev önceliklendirmesi sağlar; öncelik terslenmesi ve eşit öncelik politikası ele alınacaktır. & Seçildi \\
+Zamanlama & Earliest Deadline First (EDF) & Son teslim zamanına göre dinamik planlama sağlar; uygulama karmaşıklığı daha yüksektir. & Değerlendirildi \\
+Yalıtım & U modu/PMP ile statik bölge ataması & Daha yalındır, erişim politikası PMP bölgeleriyle sınırlıdır. Zaman kısıtı ve proje kapsamı nedeniyle seçilmiştir. & Seçildi. \\
+Yalıtım & U modu/PMP ve capability tabanlı kaynak tutamaçları & Bellek yanında çevre birimi ve çekirdek nesnelerine yetki denetimi sağlar, tutamaç/izin yönetimi ek yazılım gerektirir. & Değerlendirildi. \\
+Zaman tabanı & Periyodik timer tick & Görev gecikmelerinin izlenmesi kolaydır; boşta durumda da düzenli kesme üretir. & Seçildi \\
+Zaman tabanı & Tickless tek-atımlı timer & Boşta kesme yükünü azaltabilir; yeniden programlama karmaşıklığı daha yüksektir. & Değerlendirildi \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Başarı Ölçütleri ve Doğrulama Planı}
+\label{subsubsec:basari_olcutleri}
+Proje başlangıcında sayısal kabul eşikleri bulunmadığından, bu aşamada gelişigüzel performans hedefleri tanımlanmamıştır. Önce ölçüm yöntemi ve birimler sabitlenecek, ilk çalışan sistem üzerinde pilot ölçümler alınacak, ardından gerçekçi kabul eşikleri karşılaştırmalı deneyler başlamadan önce protokole yazılacaktır. Her iki işlemci için aynı uygulama, giriş dizisi, derleyici ayarları ve mümkün olduğunca aynı saat koşulu kullanılacaktır. Saat frekansları eşitlenemediğinde çevrim sayısı ve geçen süre ayrı ayrı raporlanacaktır.
+Tablo~\ref{tab:basari_olcutleri}, başarım ölçütlerini, ölçüm tanımlarını ve raporlanacak değerleri özetlemektedir.
+
+\begin{table}[H]
+\centering
+\caption{Proje başarımını değerlendirmek için kullanılacak ölçütler.}
+\label{tab:basari_olcutleri}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.8cm} X p{3.3cm}@{}}
+\toprule
+Ölçüt & Ölçüm tanımı & Raporlanacak değerler \\
+\midrule
+Kesme gecikmesi & Harici olayın algılanmasından ilgili kesme servis yordamının başlamasına kadar geçen süre. & Çevrim ve süre; medyan, yüzde 95 ve en yüksek gözlem \\
+Görev geçiş süresi & Zamanlayıcı/uyandırma olayından seçilen görevin çalışmaya başlamasına kadar geçen süre. & Çevrim ve süre; medyan, yüzde 95 ve en yüksek gözlem \\
+Jitter ve son teslim zamanı & Periyodik görevin beklenen başlama/bitiş zamanından sapması ve tanımlanan iş yükündeki son teslim zamanı ihlalleri. & Tepe mutlak jitter; ihlal sayısı ve oranı \\
+Yalıtım doğruluğu & İzinli erişimlerin çalışması ve yasaklı bellek/çevre birimi erişimlerinin engellenmesi. & Test matrisi; başarılı/başarısız durumlar \\
+Sensör verisi bütünlüğü & Bilinen giriş dizisine göre kaçırılan, yinelenen veya hatalı encoder/IMU örnekleri. & Örnek sayısı ve hata/kayıp oranı \\
+Fixed-point sayısal hata & Fixed-point çıktının aynı girdilerle çalışan floating-point yazılım referansından farkı. & Ortalama ve en yüksek mutlak hata; taşma sayısı \\
+Donanım kaynakları & FPGA sentez raporundaki mantık elemanı ve bellek kullanımı; görev yığını gereksinimi. & Kullanılan/toplam kaynak ve bayt \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Pilot ölçümden sonra belirlenecek eşikler, deney sonuçları görüldükten sonra geriye dönük değiştirilmeden raporlanacaktır.
+
+\subsection{Fizibilite}
+\label{subsec:fizibilite}
+Fizibilite değerlendirmesinde mevcut donanım ve açık kaynaklı bileşenlerden yararlanma ve yeni satın alma gereksinimini azaltma ölçütleri esas alınmıştır. DE2 ve NEORV32 platformları ile RTOS'un zamanlama, yalıtım ve zaman tabanı kararları belirlenmiştir. Sensör ve motor seçimleri donanım fizibilitesi kapsamında verilmiştir.
+
+\subsubsection{Yazılım Fizibilitesi}
+\label{subsubsec:yazilim_fizibilitesi}
+Yazılım katmanları işlemci açılış/trap kodu, proje kapsamında geliştirilecek RTOS, aygıt sürücüleri, odometri uygulaması ve deney araçlarından oluşur. RTOS, sürücüler ve uygulama için C; bağlam değiştirme ile trap giriş/çıkışı gibi düşük seviyeli parçalar için RISC-V assembly kullanılacaktır. Proje çekirdeği Verilog ile sıfırdan yazılacak, NEORV32 ise aynı iş yükünü çalıştıran açık kaynaklı karşılaştırma platformu olacaktır.
+Tablo~\ref{tab:yazilim_araclari}, geliştirme, derleme ve doğrulama için belirlenen yazılım araçlarını ve yaklaşımları sunmaktadır.
+
+\begin{table}[H]
+\centering
+\caption{Yazılım geliştirme ve doğrulama kararları.}
+\label{tab:yazilim_araclari}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.7cm} p{3.2cm} X@{}}
+\toprule
+İşlev & Seçilen yaklaşım & Gerekçe ve doğrulama \\
+\midrule
+Proje işlemcisi & Verilog ile sıfırdan geliştirme & Yazmaç Aktarım Seviyesi (Register-Transfer Level - RTL) simülasyonu ve DE2 üzerinde sentez/ölçüm ile doğrulanacaktır. \\
+Karşılaştırma işlemcisi & NEORV32: gereksiz SoC modülleri kapatılacak & Açık kaynaklı olması ek lisans maliyetini önler, ortak ISA ve çevre birimi koşulları sağlandığında aynı uygulamayla kıyaslanacaktır. \\
+RTOS ve sürücüler & C ve gerekli yerlerde RISC-V assembly & Görev yönetimi, kesme ve donanım erişimi projede geliştirilecektir, birim testleriyle doğrulanacaktır. \\
+Derleme ve hata ayıklama & Açık kaynaklı RISC-V derleyici/araç zinciri & Kullanılacak sürüm, hedef ISA ve derleme seçenekleri iki çekirdek için sabitlenip raporlanacaktır. \\
+FPGA sentez/programlama & Mevcut Cyclone II ile uyumlu Quartus akışı & Kart ailesi desteği ve kurulu araç sürümü doğrulanacak, yeni lisans veya yazılım satın alımı gerektirmeyen mevcut/ücretsiz seçenekler önceliklendirilecektir. \\
+Doğrulama & RTL/işlevsel simülasyon ve fiziksel FPGA testleri & Simülasyon mantıksal doğrulamayı destekler. Nihai zamanlama ve çevre birimi ölçümleri DE2 üzerinde yapılacaktır. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Hazır bir RTOS'u ana ürün olarak kullanmak geliştirme süresini kısaltabilirdi ancak görev yönetimi ve yalıtım mekanizmalarını tasarlama/ölçme hedefiyle örtüşmediği için tercih edilmemiştir. Benzer biçimde yalnız simülatör kullanımı da gerçek FPGA zamanlama ve I/O etkileşimini göstermeyeceğinden ana platform olarak seçilmemiş, yardımcı doğrulama aracı olarak sınırlandırılmıştır.
+
+\subsubsection{Donanım Fizibilitesi}
+\label{subsubsec:donanim_fizibilitesi}
+DE0 ve DE2 kartları mevcut olduğundan, yeni bir FPGA satın almak yerine DE2 seçilmiştir. DE2'nin Cyclone II EP2C35 FPGA'sı 33.216 LE içerir; bu kapasite kendi çekirdeği, RTOS ve gerekli ölçüm çevre birimlerini aynı tasarımda gerçeklemek için DE0'ın EP3C16 FPGA'sına göre daha geniş kaynak alanı sağlar. DE2-115 daha yüksek kapasiteli olmasına rağmen ekipte bulunmadığından satın alma seçeneği elenmiştir \citep{terasicDE0,terasicDE2,terasicDE2115,cycloneIIHandbook}. Tablo~\ref{tab:donanim_kaynaklari} FPGA alternatifleri, mevcutluk durumları ve seçim gerekçelerini karşılaştırmaktadır. Tablo~\ref{tab:sensor_alternatifleri} ise motor-encoder ve IMU alternatifleri, seçilen modeller ve kontrol noktalarını sunmaktadır.
+
+\begin{table}[H]
+\centering
+\caption{Motor-encoder ve IMU alternatifleri ile seçilen modeller.}
+\label{tab:sensor_alternatifleri}
+\small
+\begin{tabularx}{\textwidth}{@{}p{1.7cm} p{3.2cm} X p{3.1cm} p{1.7cm}@{}}
+\toprule
+Tür & Model ve liste fiyatı & Uygunluk ve avantaj & Kısıt / kontrol noktası & Karar \\
+\midrule
+Encoder & NovaMax 6V 250RPM encoderli mikro DC motor; yaklaşık 600--612 TL & Motor ve encoder bir üründe sunulur; kompakt ve düşük maliyetli çözüm olarak seçilmiştir. & Encoder çözünürlüğü ve çıkış lojik seviyesi tedarikçiden doğrulanacaktır; tekerlek bağlantısı ve motor sürücüsü gerekir. & Seçildi \\
+Encoder & JGB37520 (JGB37-520) 12V 530RPM encoderli motor; yaklaşık 560--640 TL & 37 mm metal redüktör, 6 mm D mil ve Hall A/B çıkışı sunar; 530RPM boşta hızdır. & Yaklaşık 2,3 A durma akımı nedeniyle motor sürücüsü/güç kaynağı boyutlandırılmalıdır; fiyat ve stok teyit edilmelidir. & Seçilmedi \\
+IMU & SparkFun BMI270 Qwiic 6DoF & İvmeölçer ve jiroskopu tek modülde sunan alternatif adaydır. & UART desteği bulunmadığından seçilen haberleşme kararına uygun değildir; lojik seviye kontrolü gerekir. & Seçilmedi \\
+IMU & Bosch BNO055 9DoF & İvmeölçer, jiroskop ve manyetometreyi; sensör füzyonunu tek modülde sunar. UART haberleşmesi 115200 bps, 8N1'dir. & Bosch ürünü yeni tasarımlar için önermemektedir; modülde UART ve PS0/PS1 pinleri bulunmalı, fiyat, stok ve lojik seviye doğrulanmalıdır. & Seçildi \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{FPGA platformu alternatifleri ve seçim gerekçeleri.}
+\label{tab:donanim_kaynaklari}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.5cm} p{3.0cm} X p{1.7cm}@{}}
+\toprule
+Seçenek & Kaynak durumu & Değerlendirme & Sonuç \\
+\midrule
+Terasic DE2 & Ekipte mevcut & EP2C35 ile 33.216 LE; gerekli kaynakları sağlarken yeni kart maliyeti oluşturmaz. & Seçildi \\
+Terasic DE0 & Ekipte mevcut & EP3C16 ile 15.408 LE & Seçilmedi \\
+Terasic DE2-115 & Ekipte mevcut değil & EP4CE115 ile 114.480 LE; kapasitesi yüksek ancak satın alma maliyeti gerektirir. & Seçilmedi \\
+Simülasyon & Yazılım aracıyla kullanılacak & RTL işlevselliği ve hata ayıklama için kullanılacak; FPGA zamanlaması ve fiziksel I/O ölçümlerinin yerine geçmez. & Yardımcı \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tablo~\ref{tab:donanim_maliyet}'da toplam maliyet analizi bulunmaktadır. IMU ve Encoder birimleri için online alışveriş siteleri üzerinde araştırma yapılarak en uygun fiyatlı sitelerden alınan fiyatlar kullanılmıştır. Diğer donanım gereksinimleri mevcut olduklarından tabloda ayrı ayrı 0,00 TL olarak belirtilmiştir.
+
+\begin{table}[H]
+\centering
+\caption{Seçilen donanım bileşenleri için tahmini maliyet.}
+\label{tab:donanim_maliyet}
+\small
+\begin{tabularx}{\textwidth}{@{}p{1.5cm} X p{2.6cm} p{2.6cm}@{}}
+\toprule
+Miktar & Bileşen & Birim fiyat & Ara toplam \\
+\midrule
+2 adet & NovaMax 6V 250RPM encoderli mikro DC motor \citep{robotzadeNovaMax} & 612,00 TL & 1.224,00 TL \\
+1 adet & Bosch BNO055 9DoF IMU modülü \citep{robotistanBNO055} & 783,62 TL & 783,62 TL \\
+1 adet & Terasic DE2 EP2C35 (mevcut) & 0,00 TL & 0,00 TL \\
+1 adet & Kişisel Bilgisayar (MSI Vector GP68HX) (mevcut) & 0,00 TL & 0,00 TL \\
+1 adet & USB-TTL Dönüştürücü (mevcut) & 0,00 TL & 0,00 TL \\
+- & Kablo/Direnç vb. (mevcut) & 0,00 TL & 0,00 TL \\
+\midrule
+ & \textbf{Genel toplam} & & \textbf{2.007,62 TL} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+DE2 üzerindeki SDRAM/SRAM gibi bellek kaynaklarının program, veri ve görev yığınları için kullanımı bellek haritası tasarımında belirlenecektir. Seçilen NovaMax ve BNO055 modüllerinin besleme/lojik seviyeleri ile pin bağlantıları satın alma öncesinde doğrulanacaktır. Böylece mevcut FPGA kartı korunarak ek donanım maliyetinin sınırlı tutulması hedeflenmektedir \citep{terasicDE2}.
+
+\subsubsection{Zaman Fizibilitesi (Gantt)}
+\label{subsubsec:zaman_fizibilitesi}
+
+Proje takvimi analiz ve tasarım, sistemin gerçekleştirilmesi ve doğrulama-karşılaştırma olmak üzere birbirini izleyen üç ana iş paketinden oluşmaktadır. İş paketleri arasındaki bağımlılıklar Şekil~\ref{fig:zaman_fizibilitesi_gantt}'deki Gantt çizelgesinde gösterilmiştir.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{assets/Online Gantt 20261106.png}
+\caption{Proje iş paketleri ve planlanan zaman çizelgesi.}
+\label{fig:zaman_fizibilitesi_gantt}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Sistem Analizi ve Tasarımı}
+    \begin{itemize}
+        \item \textbf{Literatür analizi:} RISC-V tabanlı sistemler, gerçek zamanlı işletim sistemleri ve odometri alanındaki ilgili çalışmalar incelenerek proje yaklaşımına temel oluşturulur.
+        \item \textbf{Sistem analizi:} Gereksinimler, sistem bileşenleri, veri akışı ve doğrulama ölçütleri belirlenir.
+        \item \textbf{Sistem tasarımı:} İşlemci, RTOS, sürücüler ve odometri uygulamasının mimarisi ile bileşenler arasındaki arayüzler tanımlanır.
+    \end{itemize}
+    \item \textbf{Sistem Gerçeklenmesi}
+    \begin{itemize}
+        \item \textbf{FPGA platformunun hazırlanması:} DE2 kartı ve geliştirme ortamı kullanıma hazırlanır; tasarımın FPGA üzerinde denenmesi için gerekli araç ve bağlantılar düzenlenir.
+        \item \textbf{RISC-V çekirdeğinin geliştirilmesi:} Proje işlemcisi HDL ile gerçeklenir ve FPGA'ya aktarım öncesinde simülasyonla işlevsel olarak sınanır.
+        \item \textbf{RTOS geliştirme ve doğrulama:} Görev yönetimi ve zamanlama mekanizmaları geliştirilir; temel işletim sistemi davranışları test edilir.
+        \item \textbf{Cihaz sürücülerinin geliştirilmesi:} Uygulamanın FPGA ve çevre birimleriyle haberleşmesini sağlayan sürücüler hazırlanır ve denenir.
+        \item \textbf{Odometri uygulamasının geliştirilmesi:} Encoder ve IMU verileri işlenerek sistemin hareketini/konum değişimini hesaplayan ve telemetri yayını yapan uygulama gerçeklenir.
+    \end{itemize}
+    \item \textbf{Sistem Doğrulama ve Karşılaştırma}
+    \begin{itemize}
+        \item \textbf{Entegre sistem testleri ve ölçümler:} İşlemci, RTOS, sürücüler ve uygulama birlikte çalıştırılarak işlevsellik ve belirlenen performans ölçütleri değerlendirilir.
+        \item \textbf{Karşılaştırmalı analiz ve raporlama:} Test sonuçları karşılaştırma platformundaki sonuçlarla incelenir, bulgular analiz edilerek raporlanır.
+    \end{itemize}
+\end{itemize}
+
+
+% =====================================================================
+%   BÖLÜM-3: SİSTEM TASARIMI
+% =====================================================================
+\newpage
+\section{Sistem Tasarımı}
+\label{sec:tasarim}
+
+\subsection{Sistemin Genel Görünümü ve Önerilen Metot}
+\label{subsec:onerilen_metot}
+Sistem, Terasic DE2 FPGA üzerinde çalışan RISC-V çekirdeği, RTOS ve odometri uygulamasından oluşmaktadır. Donanım ve yazılım katmanları sistem veri yolu üzerinden birbirine bağlanır. Statik RAM/Senkron Dinamik RAM(SRAM/SDRAM) bellekleri program, veri ve görev yığınları için kullanılırken bellek eşlemeli çevre birimleri ise sensör ve telemetri haberleşmesi için kullanılır.
+
+
+\begin{figure}[H]
+\centering
+\adjustbox{max width=0.95\textwidth,max height=0.72\textheight}{\includesvg{assets/GenelSistemMimarisi.drawio}}
+\caption{RISC-V tabanlı sistemin genel donanım ve yazılım mimarisi.}
+\label{fig:genel_sistem_mimarisi}
+\end{figure}
+
+Şekil~\ref{fig:genel_sistem_mimarisi}, genel sistem mimarisini ve parçalar arasındaki haberleşme yollarını gösterir. Çekirdek ile çevre birimleri arasındaki erişim, sistem veri yolu ve bellek eşlemeli I/O üzerinden sağlanır. Zamanlayıcı ve kesme denetleyicisi de RTOS'un donanım olaylarına tepki vermesini sağlar. Kullanıcı uygulaması çekirdek hizmetlerine sistem çağrıları ve süreçler arası iletişim (Inter-Process Communication - IPC) aracılığıyla erişir. Bu katmanlı düzen, donanım sürücülerini uygulama mantığından ayırarak bileşenlerin bağımsız geliştirilmesini ve sınanmasını sağlar.
+
+
+\begin{figure}[H]
+\centering
+\adjustbox{max width=0.95\textwidth,max height=0.72\textheight}{\includesvg{assets/RISC-V_Core.drawio}}
+\caption{Üç aşamalı RISC-V işlemci çekirdeğinin temel veri yolu ve denetim birimleri.}
+\label{fig:riscv_cekirdek}
+\end{figure}
+
+Şekil~\ref{fig:riscv_cekirdek}'te gösterilen işlemci çekirdeği, FPGA kaynaklarını ve uygulama gereksinimlerini dengelemek amacıyla üç aşamalı bir boru hattı olarak tasarlanmıştır: komut getirme (Instruction Fetch - IF), komut çözme/yürütme (Instruction Decode/Execute - ID/EX) ve bellek erişimi/geri yazma (Memory Access/Writeback - MEM/WB). Bu yapı temel komutların aşamalı yürütülmesini sağlarken, dallanma ve veri bağımlılıklarında boru hattı denetimiyle bekletme veya temizleme gerektirir. Çekirdek RV32IM komut kümesini ve CSR/sayaç uzantılarını (Zicsr, Zicntr) hedefler, çok çevrimli çalışan çarpma-bölme birimi M uzantısını destekler. Makine ve kullanıcı modlarının seçilmesi, RTOS ile uygulamanın ayrıcalık düzeylerini ayırır. PMP ise görev erişimlerini yapılandırılmış bellek bölgeleriyle sınırlar.
+
+
+
+\begin{figure}[H]
+\centering
+\adjustbox{max width=0.95\textwidth,max height=0.72\textheight}{\includesvg{assets/RTOS.drawio}}
+\caption{Kesme, görev durumu, zamanlama ve bağlam geçişi arasındaki RTOS akışı.}
+\label{fig:rtos_akis}
+\end{figure}
+
+Şekil~\ref{fig:rtos_akis}, RTOS'ta kesme veya sistem çağrısından görev geçişine uzanan akışı göstermektedir. Bu akışta çalışan görevin bağlamı kaydedilir. Zamanlayıcı hazır görevler arasından önceliğe göre seçim yapar, seçilen göreve geçilirken PMP bölgeleri ve işlemci bağlamı güncellenir. Böylece analiz aşamasında belirlenen kesmeli, öncelik tabanlı zamanlama ve PMP yalıtımı, görev geçişi sürecine bağlanır. Görevler veri veya olay beklerken bloklanır ve ilgili olay ya da zaman dilimi geldiğinde hazır kuyruğuna alınır.
+
+
+
+\begin{figure}[H]
+\centering
+\adjustbox{max width=0.95\textwidth,max height=0.72\textheight}{\includesvg{assets/VeriAkisiVeInterrupt.drawio}}
+\caption{Encoder ve IMU verilerinin kesmelerden odometriye ve telemetriye akışı.}
+\label{fig:veri_akisi_interrupt}
+\end{figure}
+
+Şekil~\ref{fig:veri_akisi_interrupt}'te encoder ve IMU verilerinin kesmelerden odometriye ve telemetriye ilerleyişi gösterilmiştir. Encoderin A/B darbeleri GPIO kenar kesmeleriyle sayılır ve yön bilgisi elde edilir. IMU örnekleri ise UART-1 alım kesmeleriyle alınır. Sürücü katmanı bu verileri zaman damgasıyla birlikte dairesel tamponda toplar ve taşma/kayıp durumlarını izler. Kullanıcı modundaki odometri görevi senkronize örneklerden sabit noktalı konum ve yönelim hesabı yapar ve sonuçlar UART-2 kanalından telemetri olarak alıcı bilgisayara gönderilir. Kesme tabanlı alım ile tamponlama, örneklerin görev zamanlamasından bağımsız alınmasını ve kayıpların izlenebilmesini sağlar.
+
+\subsection{Materyal ve Veri Kümesi}
+\label{subsec:materyal_veri}
+Bu çalışmada hazır bir veri kümesi yerine, sensör deneyleri ve işlemci karşılaştırmaları sırasında kaydedilen ölçüm verileri kullanılacaktır.
+
+\subsubsection{Odometri için Toplanacak Veriler}
+Odometri hesaplamalarının yürütülmesi ve deneysel doğrulamanın yapılabilmesi amacıyla çalışma süresince sensörlerden ve sistem zamanlayıcısından aşağıdaki ham veriler toplanacaktır:
+
+\begin{itemize}
+    \item Örnekleme Zamanı ($t_k, \Delta t$): Her ölçüm döngüsüne ait zaman damgası ($t_k$) ve ardışık iki örnekleme anı arasındaki zaman farkı ($\Delta t$).
+    \item Encoder Darbe Verileri ($\Delta N_L, \Delta N_R$): $\Delta t$ örnekleme aralığında sol ve sağ tekerlek encoderlerinden okunan darbe (tik) değişimi miktarları.
+    \item Jiroskop Ölçümleri ($\omega_{z,\text{raw}}(t_k)$): IMU içerisindeki jiroskoptan $t_k$ anında okunan ham $z$-ekseni açısal hız verisi (3 eksenli okuma durumunda $\omega_{x,\text{raw}}, \omega_{y,\text{raw}}, \omega_{z,\text{raw}}$ bileşenleri).
+    \item İvmeölçer Ölçümleri ($a_{\text{raw}}(t_k)$): IMU içerisindeki ivmeölçerden $t_k$ anında okunan 3 eksenli ham doğrusal ivme bileşenleri ($a_{x,\text{raw}}, a_{y,\text{raw}}, a_{z,\text{raw}}$).
+    \item Başlangıç Kalibrasyon Verileri: Robot hareketsizken jiroskop ve ivmeölçer sabit sapma değerlerinin ($b_{g,z}$ ve $b_a$) hesaplanabilmesi için çalışma öncesinde toplanan durgun durum ham sensör okumaları.
+\end{itemize}
+
+\subsubsection{İşlemci Karşılaştırması için Toplanacak Veriler}
+Proje kapsamında geliştirilen çekirdek ile NEORV32 üzerinde aynı uygulama ve aynı test girdileri çalıştırılarak ölçüm kayıtları toplanacaktır. Her deneyde işlemci/derleme yapılandırması, saat frekansı, çevrim sayısı ve geçen süre kaydedilecek; kesme gecikmesi, görev geçiş süresi, jitter ve son teslim zamanı ihlalleri raporlanacaktır. Sensör verisi bütünlüğü, yalıtım testlerinin sonuçları, fixed-point sayısal hata ve FPGA kaynak kullanımı da karşılaştırma verilerine dahildir. Kullanılacak ölçütlerin tanımları ve raporlama biçimi Tablo~\ref{tab:basari_olcutleri}'da verilmiştir. Saat frekansları eşitlenemezse çevrim ve süre sonuçları ayrı değerlendirilecektir.
+
+\subsection{Kullanılan Yöntemler}
+\label{subsec:kullanilan_yontemler}
+\subsubsection{Odometri Hesaplama Yöntemi}
+Encoder verisinden tekerlek ve gövde hareketinin hesaplanması:
+
+\begin{equation}
+\Delta s_L = \frac{\Delta N_L}{C_{\text{PPR}}} \cdot 2\pi r_L, \qquad \Delta s_R = \frac{\Delta N_R}{C_{\text{PPR}}} \cdot 2\pi r_R
+\end{equation}
+
+\begin{equation}
+\Delta s = \frac{\Delta s_R + \Delta s_L}{2}, \qquad \Delta \theta_{\text{enc}} = \frac{\Delta s_R - \Delta s_L}{L}
+\end{equation}
+
+IMU verilerinin kalibrasyonu ve hata ayıklama:
+
+\begin{equation}
+\omega_z(t_k) = \omega_{z,\text{raw}}(t_k) - b_{g,z} - \eta_{g,z}
+\end{equation}
+
+\begin{equation}
+a_{\text{lin}}(t_k) = a_{\text{raw}}(t_k) - R_k^T g - b_a - \eta_a
+\end{equation}
+
+Açısal değişimin entegrasyonu ve sensör verilerinin birleştirilmesi:
+
+\begin{equation}
+\Delta \theta_{\text{imu}} = \int_{t_{k-1}}^{t_k} \omega_z(t)\,dt \approx \frac{\omega_z(t_k) + \omega_z(t_{k-1})}{2} \cdot \Delta t
+\end{equation}
+
+\begin{equation}
+\Delta \theta_k = \alpha \cdot \Delta \theta_{\text{imu}} + (1 - \alpha) \cdot \Delta \theta_{\text{enc}}
+\end{equation}
+
+Konum ve yönelim güncellemesi:
+
+\begin{equation}
+\theta_k = \theta_{k-1} + \Delta \theta_k
+\end{equation}
+
+\begin{equation}
+x_k = x_{k-1} + \Delta s \cdot \cos\left(\theta_{k-1} + \frac{\Delta \theta_k}{2}\right)
+\end{equation}
+
+\begin{equation}
+y_k = y_{k-1} + \Delta s \cdot \sin\left(\theta_{k-1} + \frac{\Delta \theta_k}{2}\right)
+\end{equation}
+
+\begin{equation}
+v_k = \frac{\Delta s}{\Delta t}, \qquad \omega_k = \frac{\Delta \theta_k}{\Delta t}
+\end{equation}
+
+\begin{itemize}
+    \item $\Delta s_L, \Delta s_R$: $\Delta t$ süresi boyunca sol ve sağ tekerleğin katettiği doğrusal mesafe ($\text{m}$).
+    \item $\Delta N_L, \Delta N_R$: $\Delta t$ zaman aralığında sol ve sağ encoderden okunan darbe (tik) değişimi (boyutsuz tam sayı).
+    \item $C_{\text{PPR}}$: Tekerleğin bir tam turunda encoderin ürettiği toplam darbe sayısı (\textit{Counts Per Revolution}).
+    \item $r_L, r_R$: Sol ve sağ tekerleklerin yarıçapı ($\text{m}$).
+    \item $\pi$: Pi sabiti ($\approx 3.14159$).
+    \item $\Delta s$: Robot kütle merkezinin $\Delta t$ süresince katettiği ortalama doğrusal yol ($\text{m}$).
+    \item $\Delta \theta_{\text{enc}}$: Encoder verisinden hesaplanan açısal yönelim değişimi ($\text{rad}$).
+    \item $L$: Sol ve sağ tekerlek merkezleri arasındaki iz genişliği ($\text{m}$).
+    \item $t_{k-1}, t_k$: Bir önceki ve mevcut örnekleme zamanları ($\text{s}$).
+    \item $\Delta t$: İki ölçüm arasındaki örnekleme zaman aralığı, $t_k - t_{k-1}$ ($\text{s}$).
+    \item $\omega_z(t_{k-1}), \omega_z(t_k)$: $t_{k-1}$ ve $t_k$ anlarındaki düzeltilmiş $z$-ekseni açısal hızları ($\text{rad/s}$).
+    \item $\omega_{z,\text{raw}}(t_k)$: Jiroskoptan $t_k$ anında okunan ham $z$-ekseni açısal hız ölçümü ($\text{rad/s}$).
+    \item $b_{g,z}$: Jiroskop $z$-ekseni sabit sapma (\textit{bias}) değeri ($\text{rad/s}$).
+    \item $\eta_{g,z}$: Jiroskop $z$-ekseni sıfır ortalamalı Gauss beyaz gürültüsü ($\text{rad/s}$).
+    \item $a_{\text{lin}}(t_k)$: $t_k$ anındaki yerçekiminden arındırılmış 3B doğrusal ivme vektörü ($\text{m/s}^2$).
+    \item $a_{\text{raw}}(t_k)$: İvmeölçerden $t_k$ anında okunan ham 3B ivme vektörü ($\text{m/s}^2$).
+    \item $R_k$: Robot gövde koordinat sisteminden dünya koordinat sistemine dönüşüm sağlayan $3\times 3$ rotasyon matrisi ($R_k^T$ devriği olup dünya ekseninden gövde eksenine dönüşüm yapar).
+    \item $g$: Dünya koordinat sistemindeki yerçekimi ivmesi vektörü, $[0, 0, 9.81]^T$ ($\text{m/s}^2$).
+    \item $b_a$: İvmeölçer 3B sabit sapma (\textit{bias}) vektörü ($\text{m/s}^2$).
+    \item $\eta_a$: İvmeölçer 3B ölçüm gürültüsü vektörü ($\text{m/s}^2$).
+    \item $\Delta \theta_{\text{imu}}$: Jiroskop verisinden entegrasyonla hesaplanan açısal değişim ($\text{rad}$).
+    \item $\Delta \theta_k$: Sensör füzyonu sonucu elde edilen nihai açısal değişim ($\text{rad}$).
+    \item $\alpha$: Sensör güven ağırlık katsayısı ($0 \le \alpha \le 1$).
+    \item $\theta_{k-1}, \theta_k$: Robotun küresel $X$ ekseniyle yaptığı önceki ve mevcut yönelim açıları ($\text{rad}$).
+    \item $x_{k-1}, y_{k-1}$: Robotun bir önceki ($k-1$) adımdaki küresel $X$ ve $Y$ koordinatları ($\text{m}$).
+    \item $x_k, y_k$: Robotun mevcut ($k$) adımdaki küresel $X$ ve $Y$ koordinatları ($\text{m}$).
+    \item $v_k$: Robotun $k$ anındaki ileri yönlü doğrusal hızı ($\text{m/s}$).
+    \item $\omega_k$: Robotun $k$ anındaki açısal dönüş hızı ($\text{rad/s}$).
+\end{itemize}
+
+\subsubsection{Telemetri Paketinin Yapısı}
+Odometri algoritması tarafından her $t_k$ örnekleme adımında üretilen konum, yönelim ve hız kestirimleri, zaman bilgisiyle birleştirilerek aşağıdaki telemetri paketi yapısında raporlanacaktır:
+
+
+\begin{equation}
+\{\texttt{zaman\_damgasi, x\_k, y\_k, theta\_k, v\_k, omega\_k}\}
+\end{equation}
+
+\begin{itemize}
+    \item \texttt{zaman\_damgasi}: İlgili odometri çıktısının üretildiği $t_k$ örnekleme anına ait zaman bilgisi.
+    \item \texttt{x\_k, y\_k}: Robotun $t_k$ anındaki küresel $X$ ve $Y$ eksenlerindeki kestirilen konum koordinatları ($\text{m}$).
+    \item \texttt{theta\_k}: Robotun küresel $X$ ekseniyle yaptığı kestirilen yönelim açısı ($\text{rad}$).
+    \item \texttt{v\_k}: Robotun $t_k$ anındaki ileri yönlü doğrusal hızı ($\text{m/s}$).
+    \item \texttt{omega\_k}: Robotun $t_k$ anındaki açısal dönüş hızı ($\text{rad/s}$).
+\end{itemize}
+
+% =====================================================================
+%   BÖLÜM-4: DENEYSEL SONUÇLAR
+% =====================================================================
+\newpage
+\section{Deneysel Sonuçlar}
+\label{sec:sonuclar}
+
+\subsection{Performans Analizi}
+\label{subsec:performans_analizi}
+Gerçekleştirilen deneyler, kullanılan değerlendirme ölçütleri (doğruluk, F1 skoru vb.) ve elde edilen sonuçlar yorumlanır.
+
+\subsection{Karşılaştırmalı Analiz}
+\label{subsec:karsilastirmali_analiz}
+Elde edilen sonuçlar literatürdeki diğer çalışmalar veya temel (baseline) modeller ile karşılaştırılır.
+
+% =====================================================================
+%   BÖLÜM-5: SONUÇ VE TARTIŞMA
+% =====================================================================
+\newpage
+\section{Sonuç ve Tartışma}
+\label{sec:sonuc_tartisma}
+Bu bölümde projenin genel bir değerlendirmesi yapılır, sağlanan katkılar, karşılaşılan kısıtlar ve gelecekte yapılabilecek çalışmalar özetlenir.
+
+% =====================================================================
+%   KAYNAKÇA
+% =====================================================================
+\newpage
+\renewcommand{\bibname}{Kaynakça}
+\bibliographystyle{unsrtnat}
+\bibliography{kaynaklar}
+
+% =====================================================================
+%   EKLER (İsteğe bağlı)
+% =====================================================================
+\newpage
+\appendix
+\section{Ekler}
+Çalışmanın GitHub Reposu, Video Linki/QR Kodu : GitHub Repository, Video Link/QR Code
+
+\end{document}
