@@ -67,4 +67,11 @@ void trap_init(void);
  */
 void trap_handler(struct trap_frame *frame);
 
+/**
+ * Low half of the time CSR sampled at the start of trap_entry.
+ *
+ * Written from assembly before the rest of the trap frame is saved.
+ */
+extern volatile uint32_t trap_time_sample;
+
 #endif

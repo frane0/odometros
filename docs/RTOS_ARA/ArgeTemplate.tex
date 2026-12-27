@@ -248,19 +248,24 @@ Dr. Öğr. Üyesi Erkan USLU
 % ---------------- ÖZET VE ABSTRACT ----------------
 \section*{Özet}
 \addcontentsline{toc}{section}{Özet}
-Özet bölümü final raporunda yazılacaktır.
+Bu çalışmada Terasic DE2 kartı üzerinde üç aşamalı bir RISC-V işlemci çekirdeği, bu çekirdek üzerinde çalışan öncelik tabanlı kesmeli bir gerçek zamanlı işletim sistemi ve tekerlek enkoderlerinden diferansiyel sürüş odometrisi üreten bir uygulama geliştirilmiştir. Çekirdek RV32IM, Zicsr ve Zicntr özelliklerini taşır; saat frekansı 24,074~MHz, komut ve veri belleği 32~KiB'dir. Karşılaştırma için aynı çevre birimi haritasına NEORV32 çekirdeği bağlanmıştır. Odometri Q16.16 (16 tam sayı ve 16 kesir biti) sabit noktalı aritmetik ile hesaplanmış, sonuçlar Evrensel Asenkron Alıcı-Verici (Universal Asynchronous Receiver-Transmitter - UART) üzerinden yayımlanmıştır.
+
+Deneylerde Pololu 37Dx68L 30:1 enkoderli motor (ürün 2823) kullanılmıştır. BNO055 eylemsizlik ölçüm birimi, başlangıçta kullanılması planlanmasına rağmen UART kipine alınamadığı ve I2C (Inter-Integrated Circuit) sürücüsünü kart üzerinde çalıştırılabilmesi için yeterli süre kalmadığı için kullanılmamıştır. Görevlerin kullanıcı kipinde çalıştırılması ve fiziksel bellek koruması donanımda hazır olmasına rağmen yazılımda tamamlanamamıştır. Özel çekirdekte timer kesme gecikmesi medyanı 7 çevrim, görev geçiş süresi medyanı 490 çevrim ölçülmüştür. NEORV32 üzerinde kesme gecikmesi medyanı 40 çevrim, görev geçiş süresi medyanı 2162 çevrimdir. Her iki kolda 20~ms jitter deneyi son teslim ıskası üretmemiştir. Sentez sonucunda özel Sistem Üzerinde Çip (System-on-Chip - SoC) 7373, NEORV32 SoC 5571 mantık elemanı kullanmıştır. Her iki çekirdekte de Q16.16 odometri, kaydedilen enkoder dizilerinde IEEE-754 referansa göre 1~mm / 0,01~rad hipotez eşiklerini aşmıştır.
 
 \vspace{6pt}
-\noindent\textbf{Anahtar Kelimeler:} Anahtar kelime 1, Anahtar kelime 2, Anahtar kelime 3
+\noindent\textbf{Anahtar Kelimeler:} RISC-V, RTOS, FPGA, odometri, sabit noktalı aritmetik
 
 \vspace{1cm}
 
 \section*{Abstract}
 \addcontentsline{toc}{section}{Abstract}
-The abstract section will be written in the final report.
+This work presents a three-stage RISC-V processor core on a Terasic DE2 board, a priority-based preemptive real-time operating system running on that core, and an application that computes differential-drive odometry from wheel encoders. The core implements RV32IM, Zicsr and Zicntr, runs at 24.074~MHz and uses 32~KiB of on-chip memory. A NEORV32 core attached to the same peripheral map is used as the comparison platform. Odometry is evaluated in Q16.16 fixed-point arithmetic and published over UART.
+
+The experiments used Pololu 37Dx68L 30:1 gearmotors with encoders (item 2823). Although the BNO055 inertial sensor was planned for the design, it was not used because it could not be switched to UART mode and there was not enough time to bring up the I2C driver on the board. User-mode execution and physical memory protection were available in hardware but could not be completed in software. On the custom core the median timer-interrupt latency is 7 cycles and the median context-switch time is 490 cycles. On NEORV32 the median interrupt latency is 40 cycles and the median context-switch time is 2162 cycles. Both platforms completed the 20~ms jitter test with no deadline misses. After synthesis the custom SoC occupies 7373 logic elements and the NEORV32 SoC occupies 5571 logic elements. On both cores, Q16.16 odometry exceeded the 1~mm / 0.01~rad hypothesis bounds relative to the IEEE-754 reference on the recorded encoder traces.
+
 
 \vspace{6pt}
-\noindent\textbf{Keywords:} Keyword 1, Keyword 2, Keyword 3
+\noindent\textbf{Keywords:} RISC-V, SoC, RTOS, FPGA, odometry, fixed-point arithmetic
 
 \newpage
 % ---------------- İÇİNDEKİLER ----------------
@@ -318,7 +323,7 @@ Bu sorular doğrultusunda aşağıdaki sınanabilir hipotezler oluşturulmuştur
 \begingroup
 \renewcommand{\labelenumi}{H\arabic{enumi}.}
 \begin{enumerate}
-  \item RTOS'ta U modu ve PMP donanımı ile uygulanan erişim denetimi, yetkisiz erişim girişimlerinde \%100 engelleme oranı (tüm ihlallerde PMP Access Fault istisnası üretimi) sağlarken, yetkili işlemlerin \%100 işlevsel doğrulukla yürütülmesine olanak tanır.
+  \item RTOS'ta U modu ve Fiziksel Bellek Koruması (Physical Memory Protection - PMP) donanımı ile uygulanan erişim denetimi, yetkisiz erişim girişimlerinde \%100 engelleme oranı (tüm ihlallerde PMP Access Fault istisnası üretimi) sağlarken, yetkili işlemlerin \%100 işlevsel doğrulukla yürütülmesine olanak tanır.
   \item Eşdeğer saat frekansı, yazılım yapılandırması ve iş yükü altında, geliştirdiğimiz RISC-V çekirdeği açık kaynaklı karşılaştırma çekirdeğine kıyasla \%20 daha az mantık elemanı (Logic Element - LE) içerir ve \%20 daha düşük kesme gecikmesi ile \%15 daha düşük görev geçiş süresi sağlar.
   \item Sistem \%0 sensör veri kaybı, \%1 tepe zamanlama jitter'ı ve \%0 son teslim zamanı kaçırma oranları ile çalışır.
   \item Q16.16 sabit noktalı aritmetik ile gerçekleştirilen odometri hesabı, aynı sensör girdileriyle çalıştırılan IEEE-754 kayan noktalı referans uygulamaya kıyasla 0 aritmetik taşma, en fazla $10^{-3}\text{ m}$ (1 mm) maksimum konum hatası ve en fazla $0.01\text{ rad}$ maksimum yönelim hatası sınırları içinde kalır.
@@ -340,7 +345,7 @@ Encoder çözünürlüğü ve IMU birleştirmesinin etkisini inceleyen Ler ve di
 
 Bu projede güvenlik, öncelikle RTOS çekirdeği ile kullanıcı görevleri ve görevlerin eriştiği kaynaklar arasında yalıtım sağlanması bağlamında ele alınmaktadır. Odometri uygulamasındaki bir hata ya da yetkisiz erişim girişimi başka bir görevin belleğini, RTOS durumunu veya çevre birimlerini bozarak sensör verilerinin işlenmesini ve kontrol çıktılarının güvenilirliğini etkileyebilir. Bu nedenle tasarlanacak erişim denetiminin yetkisiz bellek ve donanım erişimlerini engellemesi, izin verilen işlemlerin ise doğru biçimde sürdürülmesi hedeflenmektedir. Çalışmanın güvenlik kapsamı bu görev ve kaynak yalıtımı hedefiyle sınırlıdır. Tam kapsamlı bir güvenlik sertifikasyonu veya saldırılara karşı mutlak koruma iddiası taşımamaktadır.
 
-RISC-V'da yazılım ve donanım güvenliğinin temeli, uygulanmakta olan ayrıcalık modlarının ve eklentilerin doğru anlaşılmasına dayanır. RISC-V Unprivileged ISA ve Privileged Architecture spesifikasyonları temel komutları, makine ve kullanıcı modlarını, Kontrol ve Durum Yazmacı (Control and Status Register - CSR) durumunu, kesme ve istisna yönetimini ve Fiziksel Bellek Koruması (Physical Memory Protection - PMP) davranışını tanımlar. \citep{riscvPrivileged,riscvUnprivileged}. RISC-V için geliştirilen Keystone \citep{lee2020keystone}, enclave tabanlı bir Güvenli Yürütme Ortamı (Trusted Execution Environment - TEE) çerçevesi sunarken LIRA-V \citep{shepherd2021lirav}, kısıtlı cihazlarda uzaktan doğrulama ve güvenli iletişim için PMP ile salt okunur belleği kullanan bir yaklaşım ortaya koyar. Daha yeni $\mu$TEE çalışması \citep{cilardo2026mutee}, mikrodenetleyici sınıfı RISC-V platformunda yaşam döngüsü güvenliğini ele alır ve çözümünü Arm TrustZone-M ile temel PMP yaklaşımları dâhil farklı seçeneklerle karşılaştırır. Donanım/yazılım ortak tasarımlı görev izolasyonu çalışması da güvenlik mekanizmalarının donanım alanı maliyetinin (kullanılan mantık elemanı ve bellek kaynakları) ve görev geçişi maliyetinin (mevcut görevin bağlamını kaydedip sıradaki görevi çalıştırmaya başlamak için gereken süre veya işlemci çevrimi sayısı) ölçülmesi gerektiğine örnek oluşturmaktadır \citep{malenko2019security}.
+RISC-V'da yazılım ve donanım güvenliğinin temeli, uygulanmakta olan ayrıcalık modlarının ve eklentilerin doğru anlaşılmasına dayanır. RISC-V Unprivileged ISA ve Privileged Architecture spesifikasyonları temel komutları, makine ve kullanıcı modlarını, Kontrol ve Durum Yazmacı (Control and Status Register - CSR) durumunu, kesme ve istisna yönetimini ve PMP davranışını tanımlar. \citep{riscvPrivileged,riscvUnprivileged}. RISC-V için geliştirilen Keystone \citep{lee2020keystone}, enclave tabanlı bir Güvenli Yürütme Ortamı (Trusted Execution Environment - TEE) çerçevesi sunarken LIRA-V \citep{shepherd2021lirav}, kısıtlı cihazlarda uzaktan doğrulama ve güvenli iletişim için PMP ile salt okunur belleği kullanan bir yaklaşım ortaya koyar. Daha yeni $\mu$TEE çalışması \citep{cilardo2026mutee}, mikrodenetleyici sınıfı RISC-V platformunda yaşam döngüsü güvenliğini ele alır ve çözümünü Arm TrustZone-M ile temel PMP yaklaşımları dâhil farklı seçeneklerle karşılaştırır. Donanım/yazılım ortak tasarımlı görev izolasyonu çalışması da güvenlik mekanizmalarının donanım alanı maliyetinin (kullanılan mantık elemanı ve bellek kaynakları) ve görev geçişi maliyetinin (mevcut görevin bağlamını kaydedip sıradaki görevi çalıştırmaya başlamak için gereken süre veya işlemci çevrimi sayısı) ölçülmesi gerektiğine örnek oluşturmaktadır \citep{malenko2019security}.
 
 Güvenilir işletim sistemi tasarımında biçimsel doğrulama da önemli bir araştırma eksenidir. seL4 çalışması, mikroçekirdeğin soyut belirtiminden C uygulamasına uzanan biçimsel doğrulama yaklaşımını ortaya koyar. İspatın kapsamı derleyici, assembly kodu ve donanımın doğruluğu gibi varsayımlara bağlıdır. seL4'ün güncel genel bakış belgesi capability modeli, güvenlik ve gerçek zamanlılık özelliklerini tamamlayıcı biçimde açıklar ancak bu kaynaklar RISC-V üzerinde geliştirilen bu projenin doğrudan performans karşılaştırmaları değildir \citep{klein2009sel4,heiser2026sel4}. SLOPE çalışması ise RISC-V mikrodenetleyici çevresinde performans izleme, yürütme izi, zaman yönetimi, hata yönetimi ve loglama donanımları ile yazılım sürücülerini ele alır. Bu çalışmalar, görev yalıtımı ve zamanlama ölçümlerinin doğrulanması için ilgili fikirler sunsa da aynı RTOS ve uygulama iş yükü üzerinde doğrudan bir kıyaslama sağlamaz \citep{slope2024}.
 
@@ -355,7 +360,7 @@ Güvenilir işletim sistemi tasarımında biçimsel doğrulama da önemli bir ar
 Bu bölüm, projenin sistem analizini ve fizibilite çalışmasını içermektedir. Sistemde kullanılabilecek farklı yöntemler, tasarım modelleri, yazılım ve donanımlar için çeşitli seçenekler sunulmuş ve bu seçenekler arasından yapılan seçimler gerekçelendirilmiştir.
 \subsection{Sistem Analizi}
 \label{subsec:sistem_analizi}
-Bu çalışmanın sistem analizi aşamasında, proje hedeflerine ve mevcut kaynaklara göre aşağıdaki temel kararlar alınmıştır. Projenin ana ürünü, FPGA üzerinde çalıştırılacak ve proje kapsamında sıfırdan geliştirilecek bir RISC-V işlemci çekirdeği ile bu çekirdek üzerinde çalışacak RTOS'tur. Karşılaştırma için açık kaynaklı NEORV32 çekirdeği kullanılacak ve gerekli olmayan çevre birimleri devre dışı bırakılarak iki çekirdeğin ortak yazılım/ISA gereksinimleri eşleştirilecektir \citep{neorv32}.
+Bu çalışmanın sistem analizi aşamasında, proje hedeflerine ve mevcut kaynaklara göre aşağıdaki temel kararlar alınmıştır. Projenin ana ürünü, FPGA üzerinde çalıştırılacak ve proje kapsamında sıfırdan geliştirilecek bir RISC-V işlemci çekirdeği ile bu çekirdek üzerinde çalışacak RTOS'tur. Karşılaştırma için açık kaynaklı NEORV32 SoC çekirdeği kullanılacak ve gerekli olmayan çevre birimleri devre dışı bırakılarak iki çekirdeğin ortak yazılım/ISA gereksinimleri eşleştirilecektir \citep{neorv32}.
 Tablo~\ref{tab:temel_tasarim_kararlari}, bu kararları ve doğrulama gerekçelerini özetlemektedir.
 
 \begin{table}[H]
@@ -397,7 +402,7 @@ M & Seçildi & Fixed-point işlemlerde kullanılacak tam sayı çarpma ve bölme
 Zicsr & Seçildi & CSR erişimleri; trap, kesme ve işlemci durumunun yönetimi için kullanılır. \\
 M modu & Seçildi & Açılış kodu, ayrıcalıklı RTOS çekirdeği ve trap/kesme yönetimi bu modda çalışacaktır. \\
 U modu ve PMP & Seçildi & Kullanıcı görevlerini ayrıcalıksız çalıştırma ve bellek bölgelerine donanım tabanlı erişim denetimi sağlar. \\
-Zicntr & Ölçüm için eklenecek & Cycle/instret sayaçları, çekirdek çevrimlerinin ölçülmesini kolaylaştırır. Sayaç ölçümleri dış zaman ölçümüyle çapraz doğrulanacaktır. \\
+Zicntr & Ölçüm için eklenecek & Temel sayaç eklentisidir. Cycle/instret sayaçları, çekirdek çevrimlerinin ölçülmesini kolaylaştırır. Sayaç ölçümleri dış zaman ölçümüyle çapraz doğrulanacaktır. \\
 Zifencei & İlk sürümde zorunlu değil, gereksinim oluşursa eklenecek & FENCE.I, belleğe yazılan yeni/değiştirilmiş komutların aynı donanım iş parçacığı (hardware thread - hart) tarafından yürütülmeden önce görünür olmasını sağlar. Sabit firmware ve çalışma sırasında kod üretmeyen sistemde gerekli değildir, önyükleyiciyle kod yükleme veya çalışma anında kod değiştirme gereksinimi ortaya çıkarsa değerlendirilir. \\
 A, C, F ve D & İlk sürümde kapsam dışı & Tek çekirdekli yapı için atomik eklenti başlangıç hedefi değildir, C ek decoder doğrulaması gerektirir. F/D ise fixed-point hedefi için gerekli değildir ve ek donanım/bağlam durumu getirir. Gereksinim oluşursa yeniden değerlendirilir. \\
 \bottomrule
@@ -408,7 +413,7 @@ Bu yapılandırmada başlangıç hedefi olarak \texttt{Zicntr}, \texttt{M} ve \t
 
 \subsubsection{Gereksinim Analizi}
 \label{subsubsec:gereksinim_analizi}
-Gereksinimler, proje hedeflerini ve sistem tasarımı/deney aşamalarında doğrulanacak özellikleri tanımlar. DE2 platformu, sıfırdan geliştirilecek çekirdek, NEORV32 karşılaştırma kolu ve fixed-point aritmetik kararlaştırılmıştır. Görev periyotları, örnekleme hızları ve sayısal zamanlama eşikleri sensör ve RTOS seçimleri tamamlandıktan sonra belirlenecek; karşılaştırmalı deneylerden önce sabitlenerek iki çekirdekte aynı iş yüküne uygulanacaktır.
+Gereksinimler, proje hedeflerini ve sistem tasarımı/deney aşamalarında doğrulanacak özellikleri tanımlar. İşlevsel gereksinimler İG, işlevsel olmayan gereksinimler İOG kodlarıyla numaralandırılmıştır. DE2 platformu, sıfırdan geliştirilecek çekirdek, NEORV32 karşılaştırma kolu ve fixed-point aritmetik kararlaştırılmıştır. Görev periyotları, örnekleme hızları ve sayısal zamanlama eşikleri sensör ve RTOS seçimleri tamamlandıktan sonra belirlenecek; karşılaştırmalı deneylerden önce sabitlenerek iki çekirdekte aynı iş yüküne uygulanacaktır.
 Tablo~\ref{tab:sistem_gereksinimleri}, işlevsel ve işlevsel olmayan gereksinimleri ve bunların doğrulama yöntemlerini listelemektedir.
 
 \begin{table}[H]
@@ -435,7 +440,7 @@ No. & Gereksinim & Doğrulama yöntemi \\
 
 \subsubsection{Girdi, Çıktı ve Veri Akışı}
 \label{subsubsec:girdi_cikti}
-Encoderin A/B quadrature işaretleri Genel Amaçlı Giriş/Çıkış (General Purpose Input/Output - GPIO) kesme girişlerinde izlenerek darbe sayısı ve dönüş yönü belirlenir. IMU verileri seri iletişimle alınır. Bilgisayara telemetri ve IMU haberleşmesinde aynı seri haberleşme protokolünün kullanılması implementasyonu sadeleştirir fakat iki bağlantı için ayrı kanallar kullanılması gerekir. Zaman damgalı sensör örnekleri odometri uygulamasına aktarılır.
+Encoderin A/B quadrature işaretleri Genel Amaçlı Giriş/Çıkış (General Purpose Input/Output - GPIO) kesme girişlerinde izlenerek darbe sayısı ve dönüş yönü belirlenir. IMU verileri seri iletişimle alınır. IMU için I2C, UART ve Seri Çevre Birimi Arayüzü (Serial Peripheral Interface - SPI) seçenekleri değerlendirilmiştir. Bilgisayara telemetri ve IMU haberleşmesinde aynı seri haberleşme protokolünün kullanılması implementasyonu sadeleştirir fakat iki bağlantı için ayrı kanallar kullanılması gerekir. Zaman damgalı sensör örnekleri odometri uygulamasına aktarılır.
 
 Floating-point yerine fixed-point seçilmesinin nedeni, tasarlanan çekirdeğe kayan nokta birimi ekleme zorunluluğunu ortadan kaldırmak ve uygulamanın tamsayı veri yolu üzerinde çalışmasını sağlamaktır. Donanım destekli floating-point için F/D eklentileri ve ek işlemci kaynakları gerekir. Yazılım emülasyonu ise kayan noktalı işlemleri yine tamsayı komutlarıyla yürütüp işlem yükünü artırabilir. Bu nedenle floating-point ana uygulama yolu olmayacaktır. Aynı girişleri işleyen floating-point yazılım referansı yalnızca fixed-point sayısal hata ve taşma analizinde kullanılacaktır, algoritma ve ölçekleme tasarım aşamasında seçilecektir.
 Tablo~\ref{tab:haberlesme_secimleri}, sensörler ve telemetri için değerlendirilen haberleşme seçenekleri ile seçilen bağlantıları göstermektedir.
@@ -450,7 +455,7 @@ Tablo~\ref{tab:haberlesme_secimleri}, sensörler ve telemetri için değerlendir
 Bağlantı & Seçenekler & Seçilen yöntem \\
 \midrule
 Encoder & Quadrature A/B, tek kanallı darbe & A/B işaretleri GPIO kesmeleriyle izlenir, kenar sayımı ve faz ilişkisiyle dönüş yönü belirlenir. \\
-IMU & I2C / UART / SPI & BNO055 için UART, 115200 bps, 8N1. \\
+IMU & I2C / UART / SPI & BNO055 için UART, 115200 bps (saniyede bit), 8N1 (8 veri biti, eşlik yok, 1 dur biti). \\
 Bilgisayar telemetrisi & UART / SPI / Ethernet & Ayrı UART kanalı, IMU ile aynı haberleşme protokolünün kullanılması implementasyonu kolaylaştırır. \\
 \bottomrule
 \end{tabularx}
@@ -550,9 +555,9 @@ DE0 ve DE2 kartları mevcut olduğundan, yeni bir FPGA satın almak yerine DE2 s
 \toprule
 Tür & Model ve liste fiyatı & Uygunluk ve avantaj & Kısıt / kontrol noktası & Karar \\
 \midrule
-Encoder & NovaMax 6V 250RPM encoderli mikro DC motor; yaklaşık 600--612 TL & Motor ve encoder bir üründe sunulur; kompakt ve düşük maliyetli çözüm olarak seçilmiştir. & Encoder çözünürlüğü ve çıkış lojik seviyesi tedarikçiden doğrulanacaktır; tekerlek bağlantısı ve motor sürücüsü gerekir. & Seçildi \\
+Encoder & NovaMax 6V 250RPM (dakikadaki tur sayısı) encoderli mikro DC motor; yaklaşık 600--612 TL & Motor ve encoder bir üründe sunulur; kompakt ve düşük maliyetli çözüm olarak seçilmiştir. & Encoder çözünürlüğü ve çıkış lojik seviyesi tedarikçiden doğrulanacaktır; tekerlek bağlantısı ve motor sürücüsü gerekir. & Seçildi \\
 Encoder & JGB37520 (JGB37-520) 12V 530RPM encoderli motor; yaklaşık 560--640 TL & 37 mm metal redüktör, 6 mm D mil ve Hall A/B çıkışı sunar; 530RPM boşta hızdır. & Yaklaşık 2,3 A durma akımı nedeniyle motor sürücüsü/güç kaynağı boyutlandırılmalıdır; fiyat ve stok teyit edilmelidir. & Seçilmedi \\
-IMU & SparkFun BMI270 Qwiic 6DoF & İvmeölçer ve jiroskopu tek modülde sunan alternatif adaydır. & UART desteği bulunmadığından seçilen haberleşme kararına uygun değildir; lojik seviye kontrolü gerekir. & Seçilmedi \\
+IMU & SparkFun BMI270 Qwiic 6DoF (serbestlik derecesi) & İvmeölçer ve jiroskopu tek modülde sunan alternatif adaydır. & UART desteği bulunmadığından seçilen haberleşme kararına uygun değildir; lojik seviye kontrolü gerekir. & Seçilmedi \\
 IMU & Bosch BNO055 9DoF & İvmeölçer, jiroskop ve manyetometreyi; sensör füzyonunu tek modülde sunar. UART haberleşmesi 115200 bps, 8N1'dir. & Bosch ürünü yeni tasarımlar için önermemektedir; modülde UART ve PS0/PS1 pinleri bulunmalı, fiyat, stok ve lojik seviye doğrulanmalıdır. & Seçildi \\
 \bottomrule
 \end{tabularx}
@@ -590,7 +595,7 @@ Miktar & Bileşen & Birim fiyat & Ara toplam \\
 1 adet & Bosch BNO055 9DoF IMU modülü \citep{robotistanBNO055} & 783,62 TL & 783,62 TL \\
 1 adet & Terasic DE2 EP2C35 (mevcut) & 0,00 TL & 0,00 TL \\
 1 adet & Kişisel Bilgisayar (MSI Vector GP68HX) (mevcut) & 0,00 TL & 0,00 TL \\
-1 adet & USB-TTL Dönüştürücü (mevcut) & 0,00 TL & 0,00 TL \\
+1 adet & USB-TTL (Universal Serial Bus - Transistor-Transistor Logic) dönüştürücü (mevcut) & 0,00 TL & 0,00 TL \\
 - & Kablo/Direnç vb. (mevcut) & 0,00 TL & 0,00 TL \\
 \midrule
  & \textbf{Genel toplam} & & \textbf{2.007,62 TL} \\
@@ -598,7 +603,7 @@ Miktar & Bileşen & Birim fiyat & Ara toplam \\
 \end{tabularx}
 \end{table}
 
-DE2 üzerindeki SDRAM/SRAM gibi bellek kaynaklarının program, veri ve görev yığınları için kullanımı bellek haritası tasarımında belirlenecektir. Seçilen NovaMax ve BNO055 modüllerinin besleme/lojik seviyeleri ile pin bağlantıları satın alma öncesinde doğrulanacaktır. Böylece mevcut FPGA kartı korunarak ek donanım maliyetinin sınırlı tutulması hedeflenmektedir \citep{terasicDE2}.
+DE2 üzerindeki Senkron Dinamik Rastgele Erişimli Bellek (Synchronous Dynamic Random-Access Memory - SDRAM) ve Statik Rastgele Erişimli Bellek (Static Random-Access Memory - SRAM) kaynaklarının program, veri ve görev yığınları için kullanımı bellek haritası tasarımında belirlenecektir. Seçilen NovaMax ve BNO055 modüllerinin besleme/lojik seviyeleri ile pin bağlantıları satın alma öncesinde doğrulanacaktır. Böylece mevcut FPGA kartı korunarak ek donanım maliyetinin sınırlı tutulması hedeflenmektedir \citep{terasicDE2}.
 
 \subsubsection{Zaman Fizibilitesi (Gantt)}
 \label{subsubsec:zaman_fizibilitesi}
@@ -607,7 +612,7 @@ Proje takvimi analiz ve tasarım, sistemin gerçekleştirilmesi ve doğrulama-ka
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\textwidth]{assets/Online Gantt 20261106.png}
+\includegraphics[width=\textwidth]{assets/gantt_zaman_cizelgesi.png}
 \caption{Proje iş paketleri ve planlanan zaman çizelgesi.}
 \label{fig:zaman_fizibilitesi_gantt}
 \end{figure}
@@ -644,7 +649,7 @@ Proje takvimi analiz ve tasarım, sistemin gerçekleştirilmesi ve doğrulama-ka
 
 \subsection{Sistemin Genel Görünümü ve Önerilen Metot}
 \label{subsec:onerilen_metot}
-Sistem, Terasic DE2 FPGA üzerinde çalışan RISC-V çekirdeği, RTOS ve odometri uygulamasından oluşmaktadır. Donanım ve yazılım katmanları sistem veri yolu üzerinden birbirine bağlanır. Statik RAM/Senkron Dinamik RAM(SRAM/SDRAM) bellekleri program, veri ve görev yığınları için kullanılırken bellek eşlemeli çevre birimleri ise sensör ve telemetri haberleşmesi için kullanılır.
+Sistem, Terasic DE2 FPGA üzerinde çalışan RISC-V çekirdeği, RTOS ve odometri uygulamasından oluşmaktadır. Donanım ve yazılım katmanları sistem veri yolu üzerinden birbirine bağlanır. SRAM/SDRAM bellekleri program, veri ve görev yığınları için kullanılırken bellek eşlemeli çevre birimleri ise sensör ve telemetri haberleşmesi için kullanılır.
 
 
 \begin{figure}[H]
@@ -690,10 +695,10 @@ Sistem, Terasic DE2 FPGA üzerinde çalışan RISC-V çekirdeği, RTOS ve odomet
 
 \subsection{Materyal ve Veri Kümesi}
 \label{subsec:materyal_veri}
-Bu çalışmada hazır bir veri kümesi yerine, sensör deneyleri ve işlemci karşılaştırmaları sırasında kaydedilen ölçüm verileri kullanılacaktır.
+Bu çalışmada hazır bir veri kümesi yerine, sensör deneyleri ve işlemci karşılaştırmaları sırasında kaydedilen ölçüm verileri kullanılacaktır. Her deney her iki işlemcide aynı yazılım yapılandırması ve aynı örnek sayılarıyla birer kez yürütülecektir. Kesme gecikmesi, görev geçişi ve jitter deneylerinde 1000 örnek alınacaktır. Jitter deneyi 20~ms periyotla 1000 uyanmayı, yani yaklaşık 20~s kaydı kapsayacaktır. Enkoder deneyinde her kanalın mili yaklaşık 10 tur ileri ve 10 tur geri çevrilerek bir kayıt alınacaktır. Odometri deneyi her işlemci için 30~s sürecek; aynı enkoder dizisi sabit noktalı hesap ile kayan noktalı referans karşılaştırmasında kullanılacaktır.
 
 \subsubsection{Odometri için Toplanacak Veriler}
-Odometri hesaplamalarının yürütülmesi ve deneysel doğrulamanın yapılabilmesi amacıyla çalışma süresince sensörlerden ve sistem zamanlayıcısından aşağıdaki ham veriler toplanacaktır:
+Odometri hesaplamalarının yürütülmesi ve deneysel doğrulamanın yapılabilmesi amacıyla çalışma süresince sensörlerden ve sistem zamanlayıcısından aşağıdaki ham veriler toplanacaktır. Odometri kaydı 20~ms örnekleme periyoduyla 30~s sürecek ve yaklaşık 1500 örnek üretecektir:
 
 \begin{itemize}
     \item Örnekleme Zamanı ($t_k, \Delta t$): Her ölçüm döngüsüne ait zaman damgası ($t_k$) ve ardışık iki örnekleme anı arasındaki zaman farkı ($\Delta t$).
@@ -704,10 +709,12 @@ Odometri hesaplamalarının yürütülmesi ve deneysel doğrulamanın yapılabil
 \end{itemize}
 
 \subsubsection{İşlemci Karşılaştırması için Toplanacak Veriler}
-Proje kapsamında geliştirilen çekirdek ile NEORV32 üzerinde aynı uygulama ve aynı test girdileri çalıştırılarak ölçüm kayıtları toplanacaktır. Her deneyde işlemci/derleme yapılandırması, saat frekansı, çevrim sayısı ve geçen süre kaydedilecek; kesme gecikmesi, görev geçiş süresi, jitter ve son teslim zamanı ihlalleri raporlanacaktır. Sensör verisi bütünlüğü, yalıtım testlerinin sonuçları, fixed-point sayısal hata ve FPGA kaynak kullanımı da karşılaştırma verilerine dahildir. Kullanılacak ölçütlerin tanımları ve raporlama biçimi Tablo~\ref{tab:basari_olcutleri}'da verilmiştir. Saat frekansları eşitlenemezse çevrim ve süre sonuçları ayrı değerlendirilecektir.
+Proje kapsamında geliştirilen çekirdek ile NEORV32 üzerinde aynı uygulama ve aynı test girdileri çalıştırılarak ölçüm kayıtları toplanacaktır. Zamanlama deneylerinin her biri 1000 örnekle bir kez tekrarlanacak; enkoder ve odometri kayıtları da her işlemci için birer kez alınacaktır. Her deneyde işlemci/derleme yapılandırması, saat frekansı, çevrim sayısı ve geçen süre kaydedilecek; kesme gecikmesi, görev geçiş süresi, jitter ve son teslim zamanı ihlalleri raporlanacaktır. Sensör verisi bütünlüğü, yalıtım testlerinin sonuçları, fixed-point sayısal hata ve FPGA kaynak kullanımı da karşılaştırma verilerine dahildir. Kullanılacak ölçütlerin tanımları ve raporlama biçimi Tablo~\ref{tab:basari_olcutleri}'da verilmiştir. Saat frekansları eşitlenemezse çevrim ve süre sonuçları ayrı değerlendirilecektir.
 
 \subsection{Kullanılan Yöntemler}
 \label{subsec:kullanilan_yontemler}
+Bu bölüm, odometri hesabında kullanılan denklemleri ve telemetri paketinin alanlarını tanımlar. Odometri yöntemi tekerlek encoder farklarından konum ve yönelim güncellemesini verir; telemetri paketi ise bu kestirimlerin seri çıkışta nasıl raporlanacağını belirtir.
+
 \subsubsection{Odometri Hesaplama Yöntemi}
 Encoder verisinden tekerlek ve gövde hareketinin hesaplanması:
 
@@ -811,13 +818,89 @@ Odometri algoritması tarafından her $t_k$ örnekleme adımında üretilen konu
 \section{Deneysel Sonuçlar}
 \label{sec:sonuclar}
 
+Ölçümler DE2 üzerinde, 24,074~MHz çekirdek saatinde ve 115200~baud UART1 konsolu ile alınmıştır. Her iki işlemcide aynı RTOS imajı, aynı derleyici seçenekleri (\texttt{-march=rv32im\_zicsr\_zicntr -mabi=ilp32 -O2}) ve aynı örnek sayıları kullanılmıştır. Zaman büyüklükleri kart üzerindeki \texttt{time} ve \texttt{cycle} sayaçlarından okunmuştur. Simülatör sonuçları bu bölüme alınmamıştır.
+
+Deneylerde iki adet Pololu 37Dx68L 30:1 enkoderli motor (ürün 2823) kullanılmıştır. Bu motorda enkoder motor milinde 64 CPR (Counts Per Revolution, tur başına sayım) üretir; x4 çözme ve 30:1 redüksiyon ile çıkış milinde tur başına 1920 sayım oluşur. BNO055 deney süresince devre dışı bırakılmıştır. Odometri görevi enkoder farklarından yaw üretir. Şas olmadığı için miller elle çevrilmiştir ve fiziksel metre doğruluğu ayrı bir saha deneyi olarak bırakılmıştır. Projenin zaman kısıtları ve son teslim tarihinin yaklaşması nedeniyle odometri testlerine başlanmış ve görev yalıtımı, kullanıcı kipi ve PMP kullanımı donanım tarafında hazır olmasına rağmen yazılıma eklenmemiş ve test edilememiştir.
+
 \subsection{Performans Analizi}
 \label{subsec:performans_analizi}
-Gerçekleştirilen deneyler, kullanılan değerlendirme ölçütleri (doğruluk, F1 skoru vb.) ve elde edilen sonuçlar yorumlanır.
+
+Kesme gecikmesi, timer karşılaştırıcısının eşleştiği andan tuzak girişinde alınan ilk zaman örneğine kadar geçen süre olarak tanımlanmıştır. Görev geçiş süresi, eşit öncelikli iki görevin karşılıklı \texttt{yield} çağrıları arasında ölçülmüştür. Jitter, 20~ms periyotlu bir görevin beklenen uyanma anından sapmasının mutlak değeridir. Son teslim zamanı ıskalaması, sapmanın bir periyodu aşması olarak sayılmıştır. Her zamanlama deneyi 1000 örnekle tekrarlanmıştır. Tablo~\ref{tab:zamanlama_ozel}, özel çekirdek üzerindeki zamanlama ölçümlerini vermektedir.
+
+\begin{table}[H]
+\centering
+\caption{Özel çekirdek üzerinde zamanlama ölçümleri.}
+\label{tab:zamanlama_ozel}
+\small
+\begin{tabularx}{\textwidth}{@{}l r r r r@{}}
+\toprule
+Ölçüt & Medyan & Yüzde 95 & En yüksek & Birim \\
+\midrule
+Kesme gecikmesi & 7 & 8 & 8 & çevrim \\
+Kesme gecikmesi & 0,29 & 0,33 & 0,33 & $\mu$s \\
+Görev geçiş süresi & 490 & 490 & 2332 & çevrim \\
+Görev geçiş süresi & 20,4 & 20,4 & 96,9 & $\mu$s \\
+Jitter tepe değeri & \multicolumn{3}{c}{1} & çevrim \\
+Jitter tepe oranı & \multicolumn{3}{c}{2} & ppm (milyonda bir) \\
+Son teslim ıskası & \multicolumn{3}{c}{0 / 1000} & adet \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Enkoder deneyi, her iki kanalın milinin elle çevrilmesiyle yapılmıştır. Özel çekirdek kaydında ENC0 sayacı yaklaşık 14886, ENC1 sayacı yaklaşık 19264 sayımlık bir aralık taramıştır. 1920 sayım/çıkış turu ile bu aralıklar sırasıyla yaklaşık 7,8 ve 10,0 çıkış turuna karşılık gelir. Donanım hata sayaçları ENC0 için 19, ENC1 için 0 olmuştur. Odometri görevi 1246 telemetri satırı üretmiş; enkoder hata toplamı 19, düşen örnek sayısı 0 ve Q16.16 taşma sayısı 0 olmuştur. Telemetri aralığının medyanı 24 tick, en büyük aralığı 25 tick ölçülmüştür. Nominal periyot 20 tick olduğundan yayın aralığı hesap ve UART yazdırma süresiyle uzamıştır. NEORV32 kolunda 1179 satır, enkoder hata toplamı 29, düşen örnek 0, taşma 0, medyan aralık 26 tick ve en büyük aralık 27 tick kaydedilmiştir.
+
+Aynı enkoder dizisi üzerinde Q16.16 sonuç, IEEE-754 referans uygulamayla karşılaştırılmıştır. Özel çekirdek kaydında konum farkı 4,10~mm, yönelim farkı 0,0119~rad ve taşma sayısı 0 bulunmuştur. NEORV32 kaydında konum farkı 9,23~mm ve yönelim farkı 0,0271~rad olmuştur. Bu farklar, tekerlek geometrisi ve kaydedilen yol uzunluğu ile hesaplanan sayısal yuvarlama hatasıdır; H4 eşikleri 1~mm ve 0,01~rad her iki kayıtta aşılmıştır. Tablo~\ref{tab:fpga_kaynak}, iki SoC'nin FPGA kaynak kullanımını ve zamanlama kapanışını özetlemektedir.
+
+\begin{table}[H]
+\centering
+\caption{FPGA kaynak kullanımı ve zamanlama kapanışı.}
+\label{tab:fpga_kaynak}
+\small
+\begin{tabularx}{\textwidth}{@{}l r r@{}}
+\toprule
+Kaynak & Özel SoC & NEORV32 SoC \\
+\midrule
+Mantık elemanı & 7373 / 33216 & 5571 / 33216 \\
+Yazmaç & 2572 & 2764 \\
+Bellek biti & 264960 & 264960 \\
+Gömülü çarpan & 8 & 0 \\
+Fmax (en yüksek saat frekansı) & 29,35~MHz & 71,36~MHz \\
+24,074~MHz kurulum slack & 7,462~ns & 27,524~ns \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Her iki tasarım 24,074~MHz kısıtında pozitif kurulum slack ile kapanmıştır. Özel çekirdek M uzantısını gömülü çarpanlarla, NEORV32 ise lojik ile gerçekleştirdiği için çarpan sayıları doğrudan örtüşmez.
 
 \subsection{Karşılaştırmalı Analiz}
 \label{subsec:karsilastirmali_analiz}
-Elde edilen sonuçlar literatürdeki diğer çalışmalar veya temel (baseline) modeller ile karşılaştırılır.
+
+NEORV32, kullanılmayan iç çevre birimleri kapatılarak aynı 32~KiB bellek ve aynı UART, zamanlayıcı, kesme denetleyicisi ve quadrature çözücü haritasına bağlanmıştır. Saat frekansı her iki kolda 24,074~MHz'dir. Tablo~\ref{tab:karsilastirma_zamanlama} aynı yazılım iş yükünün iki çekirdekteki zamanlama sonuçlarını vermektedir.
+
+\begin{table}[H]
+\centering
+\caption{Özel çekirdek ile NEORV32 zamanlama karşılaştırması.}
+\label{tab:karsilastirma_zamanlama}
+\small
+\begin{tabularx}{\textwidth}{@{}l r r@{}}
+\toprule
+Ölçüt (medyan) & Özel çekirdek & NEORV32 \\
+\midrule
+Kesme gecikmesi (çevrim) & 7 & 40 \\
+Kesme gecikmesi ($\mu$s) & 0,29 & 1,66 \\
+Görev geçiş süresi (çevrim) & 490 & 2162 \\
+Görev geçiş süresi ($\mu$s) & 20,4 & 89,8 \\
+Jitter tepe oranı (ppm) & 2 & 14 \\
+Son teslim ıskası & 0 / 1000 & 0 / 1000 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+H2 hipotezi, özel çekirdeğin NEORV32'ye göre yüzde 20 daha az mantık elemanı, yüzde 20 daha düşük kesme gecikmesi ve yüzde 15 daha düşük görev geçiş süresi sağlamasını öngörmekteydi. Kaynak tarafında özel SoC 7373, NEORV32 SoC 5571 mantık elemanı kullanmıştır; özel tasarım yaklaşık yüzde 32 daha büyüktür. PMP, ayrıcalık denetimi ve üç aşamalı boru hattı bu farkın başlıca nedenleridir. Alan hedefi gerçekleşmemiştir. Kesme gecikmesinde özel çekirdek medyanı 7 çevrim, NEORV32 medyanı 40 çevrimdir; özel çekirdek yaklaşık yüzde 83 daha kısadır ve yüzde 20 hedefini karşılar. Görev geçişinde özel çekirdek medyanı 490 çevrim, NEORV32 medyanı 2162 çevrimdir; özel çekirdek yaklaşık yüzde 77 daha kısadır ve yüzde 15 hedefini karşılar.
+
+H3 hipotezindeki yüzde 0 sensör kaybı, IMU bulunmadığı için enkoder hata sayacı ve telemetri sürekliliği üzerinden değerlendirilmiştir. Düşen odometri örneği her iki kolda 0'dır. Elle çevirme sırasında quadrature hata sayaçları sıfır kalmamış, özel çekirdekte 19 ve NEORV32'de 29 olmuştur. Yüzde 1 tepe jitter eşiği her iki kolda sağlanmıştır: 2~ppm ve 14~ppm. Son teslim ıskası her iki kolda 0/1000'dir. H4 hipotezi gerçekleşmemiştir: özel çekirdek kaydında 4,10~mm ve 0,0119~rad, NEORV32 kaydında 9,23~mm ve 0,0271~rad fark ölçülmüştür.
+
+Balas ve Benini'nin CV32E40P üzerinde FreeRTOS için bildirdiği bağlam değiştirme ve kesme iyileştirmeleri, farklı çekirdek ve farklı RTOS portuna aittir; buradaki mutlak çevrim sayılarıyla doğrudan eşitlenemez \citep{balas2021rtmcu}. Friedl ve Bader'in micro-ROS odometri periyodu ölçümleri ise ESP32-C6 ve 10~Hz yayın üzerinedir \citep{friedl2025microros}. Bu çalışmadaki 50~Hz enkoder odometrisi aynı uygulama sınıfına yakındır, fakat IMU füzyonu ve kapalı çevrim hareket içermez.
 
 % =====================================================================
 %   BÖLÜM-5: SONUÇ VE TARTIŞMA
@@ -825,7 +908,16 @@ Elde edilen sonuçlar literatürdeki diğer çalışmalar veya temel (baseline) 
 \newpage
 \section{Sonuç ve Tartışma}
 \label{sec:sonuc_tartisma}
-Bu bölümde projenin genel bir değerlendirmesi yapılır, sağlanan katkılar, karşılaşılan kısıtlar ve gelecekte yapılabilecek çalışmalar özetlenir.
+
+Bu proje, FPGA üzerinde sıfırdan tasarlanan bir RISC-V çekirdeği, bu çekirdek için yazılmış bir RTOS ve enkoder tabanlı bir odometri uygulamasını aynı kartta birleştirmeyi amaçlamıştır. Yöntem olarak önce RV32IM çekirdek ve çevre birimleri ModelSim ile doğrulanmış, ardından C ile görev yönetimi, kesmeli zamanlama, UART konsolu, quadrature sürücüsü ve Q16.16 odometri geliştirilmiştir. Karşılaştırma kolunda NEORV32, aynı bellek haritası ve aynı yazılım iş yükü ile sentezlenmiştir. Başarım; kesme gecikmesi, görev geçiş süresi, jitter, son teslim zamanı, enkoder bütünlüğü, sabit noktalı hata ve FPGA kaynakları üzerinden değerlendirilmiştir.
+
+Gerçeklenen sistem açılış kodunu çalıştırmakta, 1~kHz tick ile öncelikli görevleri kesmeli olarak zamanlamakta ve enkoder sayaçlarını donanımda x4 çözerek odometri telemetrisi üretmektedir. Konsol üzerinden görev listesi, enkoder testi, odometri ve ölçüm komutları çalıştırılabilmektedir. Özel çekirdekte timer kesme gecikmesi medyanı 7 çevrim (0,29~$\mu$s), görev geçiş süresi medyanı 490 çevrim (20,4~$\mu$s) ölçülmüştür. Yirmi milisaniyelik periyotta tepe jitter 2~ppm, son teslim ıskası 0/1000 olmuştur. NEORV32 üzerinde kesme gecikmesi medyanı 40 çevrim (1,66~$\mu$s), görev geçiş süresi medyanı 2162 çevrim (89,8~$\mu$s), tepe jitter 14~ppm ve son teslim ıskası 0/1000'dir. Q16.16 odometri, kaydedilen enkoder dizilerinde IEEE-754 referansa göre özel çekirdekte 4,10~mm ve 0,0119~rad, NEORV32'de 9,23~mm ve 0,0271~rad fark üretmiştir.
+
+Başlangıç hedeflerine göre görev yönetimi, kesme tabanlı enkoder okuma, sabit noktalı odometri ve seri yayın büyük ölçüde tamamlanmıştır. Araştırma sorularından AS2 yanıtlanmıştır: özel çekirdek kesme gecikmesi ve görev geçişinde NEORV32'den daha kısa süreler vermiş, her iki kol 24,074~MHz'de son teslim zamanlarını karşılamıştır. AS3, IMU'suz ve yer tutucu geometrili koşullarda yalnızca sayısal tutarlılık ve telemetri sürekliliği düzeyinde yanıtlanabilir. AS1 yanıtlanamamıştır. H1 için gereken kullanıcı kipi, PMP bölge ataması ve yetkisiz erişim testleri yazılımda yoktur; özel çekirdeğin RTL'inde M/U kipleri ve dört girişli PMP bulunmasına karşın RTOS bütün görevleri makine kipinde çalıştırmaktadır. H2'nin alan hedefi gerçekleşmemiştir. H2'nin kesme gecikmesi ve görev geçiş hedefleri gerçekleşmiştir. H3 jitter ve son teslim ölçütleri sağlanmış, quadrature hata sayaçları ise sıfır kalmamıştır. H4 eşikleri aşılmıştır.
+
+Çalışmanın üstün yönü, işlemci, RTOS ve uygulama katmanlarının aynı öğrenci projesinde uçtan uca kurulmuş olması ve karşılaştırma çekirdeğinin aynı çevre birimleriyle ayağa kaldırılmış olmasıdır. Zamanlama ölçümleri kart üzerindeki sayaçlarla alınmış, geliştirme sırasında işlevsel duman testi için QEMU kullanılmıştır. Eksik yönler ise bilinçli kısıtlardan ve süre sınırından kaynaklanır. BNO055 üzerindeki UART seçim lehimi sökülemediği için kart I2C kipinde kalmış, sonradan eklenen I2C donanımı ve sürücüsü kart üzerinde güvenilir örnek üretememiştir. Bu yüzden füzyon katsayısı kullanılamamış, yönelim yalnızca enkoder farkından hesaplanmıştır. Motor olarak Pololu 2823 kullanılmış, ancak yazılım geometrisi yer tutucu bırakılmış ve şase üzerinde metre ile ölçülmüş bir yörünge deneyi yapılamamıştır. Harici SRAM kullanılmamış, 32~KiB bellek görev yığınları ve ölçüm tamponu için sıkı bir üst sınır oluşturmuştur.
+
+Bu konuda çalışacaklar için ilk tamamlanması gereken iş, BNO055'in I2C veya UART üzerinden kararlı okunması ve odometri füzyonunun yeniden açılmasıdır. İkinci iş, RTOS'un kullanıcı kipine geçmesi, görev başına PMP bölgelerinin kurulması ve yetkili/yetkisiz erişim matrisinin işletilmesidir. Üçüncü iş, 1920 sayım/çıkış turu ile tekerlek yarıçapı ve iz genişliğinin yazılıma işlenmesi ve bilinen bir zemin yörüngesinde fiziksel konum hatasının raporlanmasıdır. Çekirdek tarafında veri PMP denetiminin boru hattına alınması Fmax payını artırabilir. Karşılaştırmanın adil kalması için NEORV32 kolunda da aynı ISA ve aynı ölçüm komutları korunmalıdır. Ölçüm sonuçları görüldükten sonra hipotez eşiklerinin geriye dönük değiştirilmemesi, raporun izlenebilirliği için gereklidir.
 
 % =====================================================================
 %   KAYNAKÇA

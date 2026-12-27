@@ -1,0 +1,30 @@
+^C
+> 
+> help
+commands:
+  help    show this list
+  ps      list tasks
+  uptime  show tick count
+  high    start the high demo task
+  low     start the low demo task
+  rr_a    start the rr_a demo task
+  rr_b    start the rr_b demo task
+  odom    start the odometry task
+  enc     start the encoder test task
+  bench irq|switch|jitter|all
+  Ctrl+C  stop demo, odometry, encoder, and bench tasks
+> ps
+id  name    prio  state
+0   idle    0     ready
+1   shell    3     ready
+> uptime
+ticks 5460
+> $BENCH,irq,n=1000,min=36,med=40,p95=44,max=44,mean=39
+$BENCHUS,irq,med_us=1,p95_us=1,max_us=1
+bench done
+> bench irq
+bench start
+$BENCH,irq,n=1000,min=36,med=40,p95=44,max=44,mean=39
+$BENCHUS,irq,med_us=1,p95_us=1,max_us=1
+bench done
+> 

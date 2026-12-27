@@ -1,3 +1,4 @@
+#include "bench.h"
 #include "config.h"
 #include "console.h"
 #include "csr.h"
@@ -41,6 +42,7 @@ void kmain(void)
     task_init();
     sched_init();
     demo_init();
+    bench_init();
     gpio_init();
     irq_init();
     kconsole_init();

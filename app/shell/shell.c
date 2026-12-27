@@ -1,3 +1,4 @@
+#include "bench.h"
 #include "config.h"
 #include "console.h"
 #include "demo.h"
@@ -52,7 +53,8 @@ static void cmd_help(void)
     kconsole_puts("  rr_b    start the rr_b demo task\n");
     kconsole_puts("  odom    start the odometry task\n");
     kconsole_puts("  enc     start the encoder test task\n");
-    kconsole_puts("  Ctrl+C  stop demo, odometry, and encoder tasks\n");
+    kconsole_puts("  bench irq|switch|jitter|all\n");
+    kconsole_puts("  Ctrl+C  stop demo, odometry, encoder, and bench tasks\n");
 }
 
 /**
@@ -143,6 +145,7 @@ static void shell_interrupt(uint32_t *len)
     killed = demo_kill_all();
     killed += odometry_stop();
     killed += enctest_stop();
+    killed += bench_stop();
     if (killed > 0) {
         kconsole_puts("stopped ");
         kconsole_put_u32((uint32_t)killed);
@@ -189,6 +192,15 @@ static void shell_exec(const char *line)
         } else {
             kconsole_puts("started enc\n");
             task_yield();
+        }
+        return;
+    }
+    if (line[0] == 'b' && line[1] == 'e' && line[2] == 'n' && line[3] == 'c' &&
+        line[4] == 'h' && (line[5] == '\0' || line[5] == ' ')) {
+        const char *name = (line[5] == ' ') ? (line + 6) : "all";
+
+        if (bench_run(name) != 0) {
+            kconsole_puts("bench busy or unknown\n");
         }
         return;
     }

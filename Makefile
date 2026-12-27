@@ -24,7 +24,7 @@ KERNEL_C := kernel/main.c kernel/task/task.c kernel/task/frame.c \
             kernel/kconsole.c kernel/console_fmt.c \
             lib/fixed/fixed.c \
             app/shell/shell.c app/demo/demo.c app/odometry/odometry.c \
-            app/enctest/enctest.c \
+            app/enctest/enctest.c app/bench/bench.c \
             arch/riscv/trap/trap.c
 KERNEL_S := arch/riscv/boot/start.S arch/riscv/trap/trap.S \
             arch/riscv/context/switch.S

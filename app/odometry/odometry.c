@@ -302,9 +302,13 @@ void odometry_task(void *arg)
     quad_init();
     quad_enable_irq();
     irq_enable_cpu();
+#if CONFIG_IMU_ENABLE
     if (imu_init() == 0) {
         imu_ok = 1;
     }
+#else
+    imu_ok = 0;
+#endif
 
     kconsole_puts(imu_ok ? "odom imu ok\n" : "odom imu missing\n");
     odometry_calibrate(&quad, &imu);
@@ -336,6 +340,12 @@ void odometry_task(void *arg)
         prev_count[0] = quad.count[0];
         prev_count[1] = quad.count[1];
         enc_err = quad.error[0] + quad.error[1];
+
+        kconsole_puts("$RAW,");
+        print_i32(dnl);
+        kconsole_puts(",");
+        print_i32(dnr);
+        kconsole_puts(",0\n");
 
         dsl = odom_mul(odom_div(odom_from_int(dnl), cpr), odom_mul(two_pi, radius));
         dsr = odom_mul(odom_div(odom_from_int(dnr), cpr), odom_mul(two_pi, radius));

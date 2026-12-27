@@ -25,7 +25,7 @@ fail() {
     -kernel build/qemu/kernel.elf \
     > "$log" 2>&1 || true
 
-grep -q "odom imu ok" "$log" || fail "odom did not start"
+grep -q "odom imu missing" "$log" || fail "odom did not start"
 grep -q "odom calib" "$log" || fail "calibration banner missing"
 grep -q "\$ODO," "$log" || fail "missing \$ODO telemetry"
 echo "PASS qemu odom"

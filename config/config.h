@@ -7,7 +7,7 @@
 #define CONFIG_TICK_HZ 1000u
 
 #define CONFIG_MAX_TASKS 8u
-#define CONFIG_TASK_STACK_SIZE 1024u
+#define CONFIG_TASK_STACK_SIZE 960u
 
 #define CONFIG_PRIO_IDLE 0u
 #define CONFIG_PRIO_LOW 1u
@@ -33,5 +33,18 @@
 #define CONFIG_IMU_BUS_UART 0
 #define CONFIG_IMU_BUS_I2C  1
 #define CONFIG_IMU_BUS      CONFIG_IMU_BUS_I2C
+
+/*
+ * 0 skips imu_init() so a missing or I2C-stuck BNO055 cannot stall odom.
+ * Encoder yaw is used alone. Set to 1 only after the IMU path is proven.
+ */
+#define CONFIG_IMU_ENABLE 0
+
+/* Experiment campaign sample counts. Jitter uses the 20-tick odometry period. */
+#define CONFIG_BENCH_IRQ_SAMPLES     1000u
+#define CONFIG_BENCH_SWITCH_SAMPLES  1000u
+#define CONFIG_BENCH_JITTER_SAMPLES  1000u
+#define CONFIG_BENCH_JITTER_PERIOD   20u
+#define CONFIG_BENCH_SAMPLE_MAX      1000u
 
 #endif

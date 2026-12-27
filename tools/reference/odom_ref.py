@@ -150,11 +150,13 @@ def load_samples(path: pathlib.Path) -> list[tuple[int, int, int]]:
     return rows
 
 
-def run_q16(samples: list[tuple[int, int, int]], gyro_bias: int) -> dict:
+def run_q16(samples: list[tuple[int, int, int]], gyro_bias: int,
+            encoder_only: bool = False) -> dict:
     """Run the on-target Q16.16 fusion on a sample list.
 
     @param samples Encoder deltas and raw gyro Z.
     @param gyro_bias Stationary gyro bias in LSB.
+    @param encoder_only If true, heading uses encoder yaw alone.
     @return Pose, overflow count, and millimetre/milliradian telemetry.
     """
     q = Q16()
@@ -177,15 +179,18 @@ def run_q16(samples: list[tuple[int, int, int]], gyro_bias: int) -> dict:
         dsr = q.mul(q.div(q.from_int(dnr), cpr), q.mul(two_pi, radius))
         ds = q.div(q.add(dsl, dsr), 2 << 16)
         dtheta_enc = q.div(dsr - dsl, track)
-        deg = q.div(q.from_int(gyro_z - gyro_bias), 16 << 16)
-        omega_z = q.mul(deg, DEG_TO_RAD_Q16)
-        if have_prev:
-            dtheta_imu = q.mul(q.div(q.add(omega_z, prev_omega), 2 << 16), dt)
+        if encoder_only:
+            dtheta = dtheta_enc
         else:
-            dtheta_imu = q.mul(omega_z, dt)
-        prev_omega = omega_z
-        have_prev = True
-        dtheta = q.add(q.mul(alpha, dtheta_imu), q.mul(Q16_ONE - alpha, dtheta_enc))
+            deg = q.div(q.from_int(gyro_z - gyro_bias), 16 << 16)
+            omega_z = q.mul(deg, DEG_TO_RAD_Q16)
+            if have_prev:
+                dtheta_imu = q.mul(q.div(q.add(omega_z, prev_omega), 2 << 16), dt)
+            else:
+                dtheta_imu = q.mul(omega_z, dt)
+            prev_omega = omega_z
+            have_prev = True
+            dtheta = q.add(q.mul(alpha, dtheta_imu), q.mul(Q16_ONE - alpha, dtheta_enc))
         mid = q.add(pose_theta, q.div(dtheta, 2 << 16))
         pose_x = q.add(pose_x, q.mul(ds, q.cos(mid)))
         pose_y = q.add(pose_y, q.mul(ds, q.sin(mid)))
@@ -206,11 +211,13 @@ def run_q16(samples: list[tuple[int, int, int]], gyro_bias: int) -> dict:
     }
 
 
-def run_float(samples: list[tuple[int, int, int]], gyro_bias: int) -> dict:
+def run_float(samples: list[tuple[int, int, int]], gyro_bias: int,
+              encoder_only: bool = False) -> dict:
     """Run the same fusion with IEEE-754 arithmetic.
 
     @param samples Encoder deltas and raw gyro Z.
     @param gyro_bias Stationary gyro bias in LSB.
+    @param encoder_only If true, heading uses encoder yaw alone.
     @return Pose in metres and radians.
     """
     radius = q16_to_float(WHEEL_RADIUS_Q16)
@@ -230,14 +237,17 @@ def run_float(samples: list[tuple[int, int, int]], gyro_bias: int) -> dict:
         dsr = (dnr / float(COUNTS_PER_REV)) * (2.0 * math.pi * radius)
         ds = (dsl + dsr) / 2.0
         dtheta_enc = (dsr - dsl) / track
-        omega_z = ((gyro_z - gyro_bias) / 16.0) * (math.pi / 180.0)
-        if have_prev:
-            dtheta_imu = ((omega_z + prev_omega) / 2.0) * dt
+        if encoder_only:
+            dtheta = dtheta_enc
         else:
-            dtheta_imu = omega_z * dt
-        prev_omega = omega_z
-        have_prev = True
-        dtheta = alpha * dtheta_imu + (1.0 - alpha) * dtheta_enc
+            omega_z = ((gyro_z - gyro_bias) / 16.0) * (math.pi / 180.0)
+            if have_prev:
+                dtheta_imu = ((omega_z + prev_omega) / 2.0) * dt
+            else:
+                dtheta_imu = omega_z * dt
+            prev_omega = omega_z
+            have_prev = True
+            dtheta = alpha * dtheta_imu + (1.0 - alpha) * dtheta_enc
         mid = pose_theta + dtheta / 2.0
         pose_x += ds * math.cos(mid)
         pose_y += ds * math.sin(mid)
@@ -262,15 +272,17 @@ def heading_error_rad(a: float, b: float) -> float:
     return abs(math.atan2(math.sin(a - b), math.cos(a - b)))
 
 
-def compare(samples: list[tuple[int, int, int]], gyro_bias: int) -> dict:
+def compare(samples: list[tuple[int, int, int]], gyro_bias: int,
+            encoder_only: bool = False) -> dict:
     """Compare Q16.16 and IEEE-754 results for one sample list.
 
     @param samples Encoder deltas and raw gyro Z.
     @param gyro_bias Stationary gyro bias in LSB.
+    @param encoder_only If true, heading uses encoder yaw alone.
     @return Error metrics and both poses.
     """
-    q16 = run_q16(samples, gyro_bias)
-    flt = run_float(samples, gyro_bias)
+    q16 = run_q16(samples, gyro_bias, encoder_only)
+    flt = run_float(samples, gyro_bias, encoder_only)
     dx_mm = abs(q16_to_float(q16["x"]) * 1000.0 - flt["x_mm"])
     dy_mm = abs(q16_to_float(q16["y"]) * 1000.0 - flt["y_mm"])
     pos_mm = math.hypot(dx_mm, dy_mm)
@@ -303,6 +315,8 @@ def main() -> int:
     parser.add_argument("csv", nargs="?", type=pathlib.Path, help="Optional sample CSV")
     parser.add_argument("--bias", type=int, default=0, help="Gyro Z bias in LSB")
     parser.add_argument("--self-test", action="store_true", help="Run built-in vectors")
+    parser.add_argument("--encoder-only", action="store_true",
+                        help="Use encoder yaw alone, matching CONFIG_IMU_ENABLE=0")
     args = parser.parse_args()
 
     cases: list[tuple[str, list[tuple[int, int, int]]]] = []
@@ -313,7 +327,7 @@ def main() -> int:
 
     failed = 0
     for name, samples in cases:
-        result = compare(samples, args.bias)
+        result = compare(samples, args.bias, args.encoder_only)
         status = "PASS" if result["pass_h4"] else "FAIL"
         if not result["pass_h4"]:
             failed += 1

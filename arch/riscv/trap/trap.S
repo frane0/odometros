@@ -18,11 +18,15 @@
 trap_entry:
     addi    sp, sp, -144
 
+    sw      t0,  12(sp)
+    sw      t1,  16(sp)
+    csrr    t0, time
+    la      t1, trap_time_sample
+    sw      t0, 0(t1)
+
     sw      ra,   0(sp)
     sw      gp,   4(sp)
     sw      tp,   8(sp)
-    sw      t0,  12(sp)
-    sw      t1,  16(sp)
     sw      t2,  20(sp)
     sw      s0,  24(sp)
     sw      s1,  28(sp)

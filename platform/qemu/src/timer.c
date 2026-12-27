@@ -131,3 +131,23 @@ uint32_t timer_ticks(void)
 {
     return ticks;
 }
+
+/**
+ * @brief Return the compare deadline currently armed for the next tick.
+ *
+ * @return Absolute CLINT mtimecmp deadline in platform timer cycles.
+ */
+uint64_t timer_deadline(void)
+{
+    return next_deadline;
+}
+
+/**
+ * @brief Return the programmed tick interval in platform timer cycles.
+ *
+ * @return Cycles between periodic timer interrupts, or 0 before start.
+ */
+uint32_t timer_interval_cycles(void)
+{
+    return interval;
+}

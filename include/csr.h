@@ -145,4 +145,34 @@ static inline uint32_t csr_read_mtval(void)
     return v;
 }
 
+/**
+ * @brief Read the low half of the cycle counter.
+ *
+ * Uses the unprivileged cycle CSR. Sufficient for intervals shorter than
+ * 2^32 core clocks.
+ *
+ * @return Current cycle[31:0] value.
+ */
+static inline uint32_t csr_read_cycle(void)
+{
+    uint32_t v;
+    __asm__ volatile ("csrr %0, cycle" : "=r"(v));
+    return v;
+}
+
+/**
+ * @brief Read the low half of the time CSR.
+ *
+ * On the FPGA platforms time tracks mtime, which increments once per core
+ * clock. Sufficient for intervals shorter than 2^32 timer ticks.
+ *
+ * @return Current time[31:0] value.
+ */
+static inline uint32_t csr_read_time(void)
+{
+    uint32_t v;
+    __asm__ volatile ("csrr %0, time" : "=r"(v));
+    return v;
+}
+
 #endif

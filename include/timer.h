@@ -44,4 +44,21 @@ void timer_irq(void);
  */
 uint32_t timer_ticks(void);
 
+/**
+ * @brief Return the compare deadline currently armed for the next tick.
+ *
+ * Valid until timer_irq() advances the deadline. Used by the interrupt
+ * latency bench to subtract the match instant from the trap-entry sample.
+ *
+ * @return Absolute mtime/mtimecmp deadline in timer cycles.
+ */
+uint64_t timer_deadline(void);
+
+/**
+ * @brief Return the programmed tick interval in timer cycles.
+ *
+ * @return Cycles between periodic timer interrupts, or 0 before start.
+ */
+uint32_t timer_interval_cycles(void);
+
 #endif

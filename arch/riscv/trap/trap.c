@@ -1,9 +1,12 @@
+#include "bench.h"
 #include "console.h"
 #include "csr.h"
 #include "irq.h"
 #include "sched.h"
 #include "timer.h"
 #include "trap.h"
+
+volatile uint32_t trap_time_sample;
 
 /**
  * @brief Point mtvec at the assembly trap entry.
@@ -43,6 +46,7 @@ void trap_handler(struct trap_frame *frame)
         uint32_t irq = cause & 0xffu;
 
         if (irq == IRQ_MTI) {
+            bench_on_timer(trap_time_sample, timer_deadline());
             timer_irq();
             sched_on_tick();
             return;
