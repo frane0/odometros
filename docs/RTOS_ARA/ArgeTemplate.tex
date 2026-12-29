@@ -293,7 +293,7 @@ The experiments used Pololu 37Dx68L 30:1 gearmotors with encoders (item 2823). A
 \section{Giriş}
 \label{sec:giris}
 
-Bu proje raporu, RISC-V tabanlı bir işlemci, bu işlemcide çalışacak bir RTOS sistemi ve hepsinin üstünde çalışacak bir uygulama yazılımı önermektedir. Bu sistem için yapılan literatür taraması, sistem analizi ve tasarımı, mevcut çözümlerle karşılaştırılması ve sonuç bölümlerini içermektedir. Halihazırda bulunmayan bölümler raporun final aşamasında eklenecektir.
+Bu proje raporu, RISC-V tabanlı bir işlemci, bu işlemcide çalışacak bir RTOS sistemi ve hepsinin üstünde çalışacak bir uygulama yazılımı önermektedir. Bu sistem için yapılan literatür taraması, sistem analizi ve tasarımı, mevcut çözümlerle karşılaştırılması ve sonuç bölümlerini içermektedir.
 
 \subsection{Amaç ve Kapsam}
 \label{subsec:amac_kapsam}
@@ -555,7 +555,7 @@ DE0 ve DE2 kartları mevcut olduğundan, yeni bir FPGA satın almak yerine DE2 s
 \toprule
 Tür & Model ve liste fiyatı & Uygunluk ve avantaj & Kısıt / kontrol noktası & Karar \\
 \midrule
-Encoder & NovaMax 6V 250RPM (dakikadaki tur sayısı) encoderli mikro DC motor; yaklaşık 600--612 TL & Motor ve encoder bir üründe sunulur; kompakt ve düşük maliyetli çözüm olarak seçilmiştir. & Encoder çözünürlüğü ve çıkış lojik seviyesi tedarikçiden doğrulanacaktır; tekerlek bağlantısı ve motor sürücüsü gerekir. & Seçildi \\
+Encoder & Pololu 2823 encoderli DC motor; ekipte mevcut & Motor ve encoder bir üründe sunulur; kompakt ve düşük maliyetli çözüm olarak seçilmiştir. & Encoder çözünürlüğü ve çıkış lojik seviyesi tedarikçiden doğrulanacaktır; tekerlek bağlantısı ve motor sürücüsü gerekir. & Seçildi \\
 Encoder & JGB37520 (JGB37-520) 12V 530RPM encoderli motor; yaklaşık 560--640 TL & 37 mm metal redüktör, 6 mm D mil ve Hall A/B çıkışı sunar; 530RPM boşta hızdır. & Yaklaşık 2,3 A durma akımı nedeniyle motor sürücüsü/güç kaynağı boyutlandırılmalıdır; fiyat ve stok teyit edilmelidir. & Seçilmedi \\
 IMU & SparkFun BMI270 Qwiic 6DoF (serbestlik derecesi) & İvmeölçer ve jiroskopu tek modülde sunan alternatif adaydır. & UART desteği bulunmadığından seçilen haberleşme kararına uygun değildir; lojik seviye kontrolü gerekir. & Seçilmedi \\
 IMU & Bosch BNO055 9DoF & İvmeölçer, jiroskop ve manyetometreyi; sensör füzyonunu tek modülde sunar. UART haberleşmesi 115200 bps, 8N1'dir. & Bosch ürünü yeni tasarımlar için önermemektedir; modülde UART ve PS0/PS1 pinleri bulunmalı, fiyat, stok ve lojik seviye doğrulanmalıdır. & Seçildi \\
@@ -591,19 +591,19 @@ Tablo~\ref{tab:donanim_maliyet}'da toplam maliyet analizi bulunmaktadır. IMU ve
 \toprule
 Miktar & Bileşen & Birim fiyat & Ara toplam \\
 \midrule
-2 adet & NovaMax 6V 250RPM encoderli mikro DC motor \citep{robotzadeNovaMax} & 612,00 TL & 1.224,00 TL \\
 1 adet & Bosch BNO055 9DoF IMU modülü \citep{robotistanBNO055} & 783,62 TL & 783,62 TL \\
+2 adet & Pololu 2823 encoderli DC motor (mevcut) & 0,00 TL & 0,00 TL \\
 1 adet & Terasic DE2 EP2C35 (mevcut) & 0,00 TL & 0,00 TL \\
 1 adet & Kişisel Bilgisayar (MSI Vector GP68HX) (mevcut) & 0,00 TL & 0,00 TL \\
 1 adet & USB-TTL (Universal Serial Bus - Transistor-Transistor Logic) dönüştürücü (mevcut) & 0,00 TL & 0,00 TL \\
 - & Kablo/Direnç vb. (mevcut) & 0,00 TL & 0,00 TL \\
 \midrule
- & \textbf{Genel toplam} & & \textbf{2.007,62 TL} \\
+ & \textbf{Genel toplam} & & \textbf{783,62 TL} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-DE2 üzerindeki Senkron Dinamik Rastgele Erişimli Bellek (Synchronous Dynamic Random-Access Memory - SDRAM) ve Statik Rastgele Erişimli Bellek (Static Random-Access Memory - SRAM) kaynaklarının program, veri ve görev yığınları için kullanımı bellek haritası tasarımında belirlenecektir. Seçilen NovaMax ve BNO055 modüllerinin besleme/lojik seviyeleri ile pin bağlantıları satın alma öncesinde doğrulanacaktır. Böylece mevcut FPGA kartı korunarak ek donanım maliyetinin sınırlı tutulması hedeflenmektedir \citep{terasicDE2}.
+DE2 üzerindeki Senkron Dinamik Rastgele Erişimli Bellek (Synchronous Dynamic Random-Access Memory - SDRAM) ve Statik Rastgele Erişimli Bellek (Static Random-Access Memory - SRAM) kaynaklarının program, veri ve görev yığınları için kullanımı bellek haritası tasarımında belirlenecektir. Seçilen Pololu 2823 ve BNO055 modüllerinin besleme/lojik seviyeleri ile pin bağlantıları doğrulanacaktır. Böylece mevcut malzemeler korunarak ek donanım maliyetinin sınırlı tutulması hedeflenmektedir \citep{terasicDE2}.
 
 \subsubsection{Zaman Fizibilitesi (Gantt)}
 \label{subsubsec:zaman_fizibilitesi}
@@ -664,7 +664,20 @@ Sistem, Terasic DE2 FPGA üzerinde çalışan RISC-V çekirdeği, RTOS ve odomet
 
 \begin{figure}[H]
 \centering
-\adjustbox{max width=0.95\textwidth,max height=0.72\textheight}{\includesvg{assets/RISC-V_Core.drawio}}
+\begin{subfigure}{\textwidth}
+\centering
+\includegraphics[width=\textwidth]{assets/fig3a_boru_hatti.png}
+\caption{Boru hattı veri yolu.}
+\label{fig:riscv_boru}
+\end{subfigure}
+
+\vspace{8pt}
+\begin{subfigure}{\textwidth}
+\centering
+\includegraphics[width=\textwidth]{assets/fig3b_denetim.png}
+\caption{Denetim, trap ve bellek sınırı.}
+\label{fig:riscv_denetim}
+\end{subfigure}
 \caption{Üç aşamalı RISC-V işlemci çekirdeğinin temel veri yolu ve denetim birimleri.}
 \label{fig:riscv_cekirdek}
 \end{figure}
@@ -675,7 +688,7 @@ Sistem, Terasic DE2 FPGA üzerinde çalışan RISC-V çekirdeği, RTOS ve odomet
 
 \begin{figure}[H]
 \centering
-\adjustbox{max width=0.95\textwidth,max height=0.72\textheight}{\includesvg{assets/RTOS.drawio}}
+\includegraphics[width=\textwidth]{assets/fig4_rtos_akis.png}
 \caption{Kesme, görev durumu, zamanlama ve bağlam geçişi arasındaki RTOS akışı.}
 \label{fig:rtos_akis}
 \end{figure}
@@ -686,7 +699,7 @@ Sistem, Terasic DE2 FPGA üzerinde çalışan RISC-V çekirdeği, RTOS ve odomet
 
 \begin{figure}[H]
 \centering
-\adjustbox{max width=0.95\textwidth,max height=0.72\textheight}{\includesvg{assets/VeriAkisiVeInterrupt.drawio}}
+\includegraphics[width=\textwidth]{assets/fig5_veri_akisi.png}
 \caption{Encoder ve IMU verilerinin kesmelerden odometriye ve telemetriye akışı.}
 \label{fig:veri_akisi_interrupt}
 \end{figure}
@@ -849,6 +862,30 @@ Son teslim ıskası & \multicolumn{3}{c}{0 / 1000} & adet \\
 
 Enkoder deneyi, her iki kanalın milinin elle çevrilmesiyle yapılmıştır. Özel çekirdek kaydında ENC0 sayacı yaklaşık 14886, ENC1 sayacı yaklaşık 19264 sayımlık bir aralık taramıştır. 1920 sayım/çıkış turu ile bu aralıklar sırasıyla yaklaşık 7,8 ve 10,0 çıkış turuna karşılık gelir. Donanım hata sayaçları ENC0 için 19, ENC1 için 0 olmuştur. Odometri görevi 1246 telemetri satırı üretmiş; enkoder hata toplamı 19, düşen örnek sayısı 0 ve Q16.16 taşma sayısı 0 olmuştur. Telemetri aralığının medyanı 24 tick, en büyük aralığı 25 tick ölçülmüştür. Nominal periyot 20 tick olduğundan yayın aralığı hesap ve UART yazdırma süresiyle uzamıştır. NEORV32 kolunda 1179 satır, enkoder hata toplamı 29, düşen örnek 0, taşma 0, medyan aralık 26 tick ve en büyük aralık 27 tick kaydedilmiştir.
 
+Encoder A ve B çıkışlarının osiloskop kaydı Şekil~\ref{fig:enkoder_dalga}'de verilmiştir. İki kanal yaklaşık 90 derece faz farklı kare dalgadır; dönüş yönü kenar sırasından okunur. UART1 üzerinden alınan telemetri satırları Şekil~\ref{fig:telemetri_paket}'te gösterilmiştir. Her odometri adımında \texttt{\$ODO} satırı tick, konum, yönelim, hız ve hata sayaçlarını taşır; \texttt{\$RAW} satırı aynı adımdaki enkoder farklarını verir.
+
+\begin{figure}[H]
+\centering
+\IfFileExists{assets/enkoder_dalga.png}{%
+\includegraphics[width=\textwidth]{assets/enkoder_dalga.png}}{%
+\IfFileExists{assets/enkoder_dalga.jpg}{%
+\includegraphics[width=\textwidth]{assets/enkoder_dalga.jpg}}{%
+\fbox{\parbox[c][4.2cm][c]{0.92\textwidth}{\centering\texttt{assets/enkoder\_dalga.png}}}}}
+\caption{Pololu 2823 enkoderinin A ve B kanallarında osiloskop ile ölçülen quadrature dalga biçimi.}
+\label{fig:enkoder_dalga}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{assets/telemetri_paket.png}{%
+\includegraphics[width=\textwidth]{assets/telemetri_paket.png}}{%
+\IfFileExists{assets/telemetri_paket.jpg}{%
+\includegraphics[width=\textwidth]{assets/telemetri_paket.jpg}}{%
+\fbox{\parbox[c][4.2cm][c]{0.92\textwidth}{\centering\texttt{assets/telemetri\_paket.png}}}}}
+\caption{UART1 üzerinden yayımlanan \texttt{\$ODO} ve \texttt{\$RAW} telemetri satırları.}
+\label{fig:telemetri_paket}
+\end{figure}
+
 Aynı enkoder dizisi üzerinde Q16.16 sonuç, IEEE-754 referans uygulamayla karşılaştırılmıştır. Özel çekirdek kaydında konum farkı 4,10~mm, yönelim farkı 0,0119~rad ve taşma sayısı 0 bulunmuştur. NEORV32 kaydında konum farkı 9,23~mm ve yönelim farkı 0,0271~rad olmuştur. Bu farklar, tekerlek geometrisi ve kaydedilen yol uzunluğu ile hesaplanan sayısal yuvarlama hatasıdır; H4 eşikleri 1~mm ve 0,01~rad her iki kayıtta aşılmıştır. Tablo~\ref{tab:fpga_kaynak}, iki SoC'nin FPGA kaynak kullanımını ve zamanlama kapanışını özetlemektedir.
 
 \begin{table}[H]
@@ -871,6 +908,36 @@ Fmax (en yüksek saat frekansı) & 29,35~MHz & 71,36~MHz \\
 \end{table}
 
 Her iki tasarım 24,074~MHz kısıtında pozitif kurulum slack ile kapanmıştır. Özel çekirdek M uzantısını gömülü çarpanlarla, NEORV32 ise lojik ile gerçekleştirdiği için çarpan sayıları doğrudan örtüşmez.
+
+\subsection{Hız ve Frekans Sınırları}
+\label{subsec:hiz_frekans}
+
+Pololu 2823 motorun 12~V boşta çıkış hızı 330~RPM'dir. Kullanılan tekerleğin yarıçapı 0,032~m olduğu için bu hız tekerlekte ve düz gidişte gövdede 1,11~m/s eder. Aynı noktada x4 enkoder tekerlek başına 10\,560 sayım/s üretir; iki tekerlek birlikte yaklaşık 21\,100 sayım/s verir. BNO055 kullanılsaydı NDOF kipinde füzyon çıkışı 100~Hz olurdu. Tablo~\ref{tab:hiz_frekans}, bu sınırları işlemci ve çevre birimi sınırlarıyla birlikte vermektedir.
+
+\begin{table}[H]
+\centering
+\caption{Motor, IMU ve işlemci için hesaplanan hız ve frekans sınırları.}
+\label{tab:hiz_frekans}
+\small
+\begin{tabularx}{\textwidth}{@{}l r@{}}
+\toprule
+Sınır & Değer \\
+\midrule
+Motor çıkışı, 12~V boşta & 330~RPM \\
+Tekerlek / gövde hızı, 0,032~m yarıçap ile & 1,11~m/s \\
+Enkoder sayım hızı, tekerlek başına & 10\,560~sayım/s \\
+BNO055 NDOF füzyon çıkışı & 100~Hz \\
+Odometri döngüsü & 50~Hz \\
+RTOS tick & 1~kHz \\
+Quadrature süzgeç tavanı & 3,01~Msayım/s \\
+Çalışma saati & 24,074~MHz \\
+Özel çekirdek Fmax & 29,35~MHz \\
+NEORV32 Fmax & 71,36~MHz \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Motorun en yüksek enkoder hızı, 8 çevrimlik quadrature süzgecinin tavanının yaklaşık 285 kat altındadır. 12~V boşta adım aralığı yaklaşık 95~$\mu$s iken özel çekirdeğin en yüksek kesme gecikmesi 0,33~$\mu$s'dir. 24,074~MHz çalışma saati, motorun enkoder hızını, 50~Hz odometri döngüsünü ve 100~Hz IMU çıkışını karşılar. Gövde hızı, kullanılan 0,032~m tekerlek yarıçapı ile hesaplanmıştır.
 
 \subsection{Karşılaştırmalı Analiz}
 \label{subsec:karsilastirmali_analiz}
@@ -933,6 +1000,8 @@ Bu konuda çalışacaklar için ilk tamamlanması gereken iş, BNO055'in I2C vey
 \newpage
 \appendix
 \section{Ekler}
-Çalışmanın GitHub Reposu, Video Linki/QR Kodu : GitHub Repository, Video Link/QR Code
+Çalışmanın GitHub Repoları:
+
+Video Linki:
 
 \end{document}
