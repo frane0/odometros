@@ -2,6 +2,7 @@
 #include "console.h"
 #include "demo.h"
 #include "enctest.h"
+#include "imutest.h"
 #include "kconsole.h"
 #include "odometry.h"
 #include "shell.h"
@@ -52,7 +53,8 @@ static void cmd_help(void)
     kconsole_puts("  rr_b    start the rr_b demo task\n");
     kconsole_puts("  odom    start the odometry task\n");
     kconsole_puts("  enc     start the encoder test task\n");
-    kconsole_puts("  Ctrl+C  stop demo, odometry, and encoder tasks\n");
+    kconsole_puts("  imu     start the IMU test task\n");
+    kconsole_puts("  Ctrl+C  stop demo, odometry, encoder, and IMU tasks\n");
 }
 
 /**
@@ -143,6 +145,7 @@ static void shell_interrupt(uint32_t *len)
     killed = demo_kill_all();
     killed += odometry_stop();
     killed += enctest_stop();
+    killed += imutest_stop();
     if (killed > 0) {
         kconsole_puts("stopped ");
         kconsole_put_u32((uint32_t)killed);
@@ -197,10 +200,27 @@ static void shell_exec(const char *line)
 
         if (id == -2) {
             kconsole_puts("odom already running\n");
+        } else if (id == -4) {
+            kconsole_puts("imu test is running\n");
         } else if (id < 0) {
             kconsole_puts("task table full\n");
         } else {
             kconsole_puts("started odom\n");
+            task_yield();
+        }
+        return;
+    }
+    if (str_eq(line, "imu")) {
+        int id = imutest_start();
+
+        if (id == -2) {
+            kconsole_puts("imu already running\n");
+        } else if (id == -4) {
+            kconsole_puts("odom is running\n");
+        } else if (id < 0) {
+            kconsole_puts("task table full\n");
+        } else {
+            kconsole_puts("started imu\n");
             task_yield();
         }
         return;

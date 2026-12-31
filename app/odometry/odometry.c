@@ -15,6 +15,7 @@ static q16_t pose_y;
 static q16_t pose_theta;
 static int32_t prev_count[2];
 static int imu_ok;
+static int imu_present;
 
 /**
  * @brief Print a signed integer under the console lock.
@@ -91,6 +92,9 @@ int odometry_start(void)
     if (task_find("odom") != 0) {
         return -2;
     }
+    if (task_find("imu") != 0) {
+        return -4;
+    }
     return task_create("odom", odometry_task, 0, CONFIG_PRIO_NORMAL);
 }
 
@@ -134,11 +138,13 @@ void odometry_task(void *arg)
     pose_y = 0;
     pose_theta = 0;
     imu_ok = 0;
+    imu_present = 0;
 
     quad_init();
     quad_enable_irq();
     irq_enable_cpu();
     if (imu_init() == 0) {
+        imu_present = 1;
         imu_ok = 1;
     }
 
@@ -173,13 +179,13 @@ void odometry_task(void *arg)
         dtheta_enc = q16_div(dsr - dsl, track);
 
         dtheta_imu = 0;
-        if (imu_ok && imu_read(&imu) == 0) {
+        imu_ok = 0;
+        if (imu_present && imu_read(&imu) == 0) {
             /* BNO055 gyro default: 16 LSB per degree/s. */
             q16_t deg = q16_div(q16_from_int(imu.gyro_z), q16_from_int(16));
             q16_t omega_z = q16_mul(deg, 1144); /* pi/180 ≈ 0.01745 */
             dtheta_imu = q16_mul(omega_z, dt);
-        } else if (imu_ok) {
-            imu_ok = 0;
+            imu_ok = 1;
         }
 
         if (imu_ok) {

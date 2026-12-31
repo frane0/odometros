@@ -87,3 +87,21 @@ int imu_bus_read_byte(uint8_t *out)
     }
     return 0;
 }
+
+/**
+ * @brief Drop any unread bytes waiting in the IMU UART RX FIFO.
+ *
+ * Reads RBR until data-ready clears, with a small upper bound so a stuck
+ * UART cannot hang the caller.
+ */
+void imu_bus_flush(void)
+{
+    uint32_t guard;
+
+    for (guard = 0; guard < 32u; guard++) {
+        if ((uart_read(UART_LSR) & UART_LSR_DR) == 0) {
+            return;
+        }
+        (void)uart_read(UART_RBR_THR);
+    }
+}

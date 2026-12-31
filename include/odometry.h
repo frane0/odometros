@@ -4,8 +4,8 @@
 /**
  * @brief Start the odometry task if it is not already running.
  *
- * @return Task id on success, -2 if already running, or -3 if the task
- *         table is full.
+ * @return Task id on success, -2 if already running, -3 if the task
+ *         table is full, or -4 if the IMU test task already owns the IMU.
  */
 int odometry_start(void);
 

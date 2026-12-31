@@ -13,6 +13,18 @@ struct imu_sample {
 };
 
 /**
+ * Fused orientation from the BNO055 Euler registers.
+ *
+ * Values are raw sensor LSBs. Default unit is 16 LSB per degree.
+ */
+struct imu_euler {
+    int16_t yaw;   /**< Heading, raw. */
+    int16_t pitch; /**< Pitch, raw. */
+    int16_t roll;  /**< Roll, raw. */
+    int ok;        /**< Non-zero if the last read succeeded. */
+};
+
+/**
  * @brief Reset and configure the IMU.
  *
  * On the custom core this talks to the BNO055 on UART0. On QEMU it
@@ -29,6 +41,17 @@ int imu_init(void);
  * @return 0 on success, or -1 on timeout or protocol error.
  */
 int imu_read(struct imu_sample *out);
+
+/**
+ * @brief Read fused yaw, pitch, and roll.
+ *
+ * On the custom core this reads the BNO055 Euler registers. On QEMU it
+ * returns zeros.
+ *
+ * @param out Destination sample. Must not be NULL.
+ * @return 0 on success, or -1 on timeout or protocol error.
+ */
+int imu_read_euler(struct imu_euler *out);
 
 /**
  * @brief Platform UART0/IMU bus initialization.
@@ -50,5 +73,13 @@ void imu_bus_write(const uint8_t *data, uint32_t len);
  * @return 1 if a byte was read, or 0 on timeout.
  */
 int imu_bus_read_byte(uint8_t *out);
+
+/**
+ * @brief Drop any unread bytes waiting in the IMU UART RX FIFO.
+ *
+ * Used to resynchronize the BNO055 UART protocol after a timeout or
+ * error reply.
+ */
+void imu_bus_flush(void);
 
 #endif

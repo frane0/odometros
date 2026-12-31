@@ -159,6 +159,15 @@ int imu_bus_read_byte(uint8_t *out)
 }
 
 /**
+ * @brief Drop any unread bytes waiting in the IMU UART RX FIFO.
+ *
+ * The QEMU stub has no IMU UART.
+ */
+void imu_bus_flush(void)
+{
+}
+
+/**
  * @brief Reset and configure the IMU.
  *
  * @return Always 0 on the QEMU stub.
@@ -180,6 +189,21 @@ int imu_read(struct imu_sample *out)
     out->accel[0] = 0;
     out->accel[1] = 0;
     out->accel[2] = 0;
+    out->ok = 1;
+    return 0;
+}
+
+/**
+ * @brief Read fused yaw, pitch, and roll.
+ *
+ * @param out Destination sample. Must not be NULL.
+ * @return Always 0. Euler angles are zero.
+ */
+int imu_read_euler(struct imu_euler *out)
+{
+    out->yaw = 0;
+    out->pitch = 0;
+    out->roll = 0;
     out->ok = 1;
     return 0;
 }
