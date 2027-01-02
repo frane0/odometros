@@ -1,37 +1,59 @@
 #include "mutex.h"
 #include "sched.h"
+#include "syscall.h"
 #include "task.h"
 
+static struct mutex mutex_table[1];
+
 /**
- * @brief Initialize a mutex to the unlocked state.
+ * @brief Return the kernel mutex for an id, or NULL if id is invalid.
  *
- * @param m Mutex object to initialize. Must not be NULL.
+ * @param id Kernel mutex id.
+ * @return Pointer to the mutex, or NULL.
  */
-void mutex_init(struct mutex *m)
+static struct mutex *mutex_get(uint32_t id)
 {
-    m->owner = 0;
-    m->waiter = 0;
-    m->locked = 0;
+    if (id >= 1u) {
+        return 0;
+    }
+    return &mutex_table[id];
 }
 
 /**
- * @brief Acquire a mutex, blocking the current task if it is already held.
+ * @brief Initialize the kernel mutex table.
  *
- * If the lock is free, the caller becomes the owner and returns immediately.
- * If it is held, a higher-priority caller boosts the owner's current
- * priority, the caller is marked TASK_BLOCKED, and the function traps until
- * the lock is released. After wakeup the caller takes ownership.
- *
- * @param m Mutex to lock. Must have been initialized with mutex_init().
+ * Must be called once before any lock or unlock.
  */
-void mutex_lock(struct mutex *m)
+void mutex_init_table(void)
 {
+    mutex_table[MUTEX_DEMO].owner = 0;
+    mutex_table[MUTEX_DEMO].waiter = 0;
+    mutex_table[MUTEX_DEMO].locked = 0;
+}
+
+/**
+ * @brief Kernel-side lock used by the syscall handler.
+ *
+ * If the lock is free, the caller becomes the owner. If it is held, a
+ * higher-priority caller boosts the owner, the caller is blocked, and a
+ * reschedule is requested. Ownership is granted later by unlock.
+ *
+ * @param id Kernel mutex id.
+ * @return 0 on success, or -1 if id is invalid.
+ */
+int mutex_lock_now(uint32_t id)
+{
+    struct mutex *m = mutex_get(id);
     struct tcb *self = task_current();
+
+    if (m == 0) {
+        return -1;
+    }
 
     if (!m->locked) {
         m->locked = 1;
         m->owner = self;
-        return;
+        return 0;
     }
 
     if (self != 0 && m->owner != 0 && self->priority > m->owner->priority) {
@@ -44,58 +66,70 @@ void mutex_lock(struct mutex *m)
         self->wake_tick = 0;
     }
     sched_request();
-    __asm__ volatile ("ecall");
-
-    m->locked = 1;
-    m->owner = self;
-    m->waiter = 0;
+    return 0;
 }
 
 /**
- * @brief Release a mutex held by the current task.
+ * @brief Kernel-side unlock used by the syscall handler.
  *
- * Restores the caller's base priority, clears ownership, and if a waiter
- * exists marks that waiter TASK_READY and requests a reschedule. The waiter
- * takes the lock after it resumes inside mutex_lock().
+ * Restores the caller's base priority. If a waiter exists, that waiter is
+ * made ready and becomes the new owner. Otherwise the lock is released.
  *
- * @param m Mutex to unlock. Must currently be held by the caller.
+ * @param id Kernel mutex id.
+ * @return 0 on success, or -1 if id is invalid.
  */
-void mutex_unlock(struct mutex *m)
+int mutex_unlock_now(uint32_t id)
 {
+    struct mutex *m = mutex_get(id);
     struct tcb *self = task_current();
+
+    if (m == 0) {
+        return -1;
+    }
 
     if (self != 0) {
         self->priority = self->base_priority;
     }
-    m->locked = 0;
-    m->owner = 0;
     if (m->waiter != 0) {
         m->waiter->state = TASK_READY;
+        m->locked = 1;
+        m->owner = m->waiter;
+        m->waiter = 0;
         sched_request();
+        return 0;
     }
+
+    m->locked = 0;
+    m->owner = 0;
+    return 0;
 }
 
 /**
- * @brief Remove a task from a mutex if it owns or waits on the lock.
+ * @brief Remove a task from every kernel mutex it owns or waits on.
  *
- * If the task owns the mutex, the lock is released and a waiter is woken.
- * If the task is only waiting, the waiter slot is cleared.
+ * Used when a task is killed so a mutex cannot keep a dangling owner or
+ * waiter pointer.
  *
- * @param m Mutex to repair. Must not be NULL.
  * @param task Task being removed. Must not be NULL.
  */
-void mutex_abandon(struct mutex *m, struct tcb *task)
+void mutex_abandon_task(struct tcb *task)
 {
+    struct mutex *m = &mutex_table[MUTEX_DEMO];
+
     if (m->waiter == task) {
         m->waiter = 0;
     }
     if (m->owner == task) {
         task->priority = task->base_priority;
-        m->locked = 0;
-        m->owner = 0;
         if (m->waiter != 0) {
             m->waiter->state = TASK_READY;
+            m->locked = 1;
+            m->owner = m->waiter;
+            m->waiter = 0;
             sched_request();
+        } else {
+            m->locked = 0;
+            m->owner = 0;
         }
     }
 }

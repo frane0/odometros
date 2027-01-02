@@ -32,8 +32,20 @@ void quad_irq(void);
 /**
  * @brief Copy the latest wheel counts and error counters.
  *
+ * User tasks reach this through a syscall stub. Kernel code should call
+ * quad_hw_read().
+ *
  * @param out Destination sample. Must not be NULL.
  */
 void quad_read(struct quad_sample *out);
+
+/**
+ * @brief Copy the latest wheel counts from the platform driver.
+ *
+ * Machine-mode only. Used by the syscall handler.
+ *
+ * @param out Destination sample. Must not be NULL.
+ */
+void quad_hw_read(struct quad_sample *out);
 
 #endif

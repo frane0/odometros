@@ -1,6 +1,6 @@
 #include "gpio.h"
 #include "imu.h"
-#include "task.h"
+#include "timer.h"
 
 #include <stdint.h>
 
@@ -47,7 +47,7 @@ static void bno_send(const uint8_t *data, uint8_t len)
         imu_bus_write(data + i, chunk);
         i = (uint8_t)(i + chunk);
         if (i < len) {
-            task_delay(BNO_CHUNK_GAP);
+            timer_spin_ticks(BNO_CHUNK_GAP);
         }
     }
 }
@@ -61,7 +61,7 @@ static void bno_send(const uint8_t *data, uint8_t len)
 static void bno_recover(void)
 {
     imu_bus_flush();
-    task_delay(BNO_RECOVER_TICKS);
+    timer_spin_ticks(BNO_RECOVER_TICKS);
 }
 
 /**
@@ -109,7 +109,7 @@ static int bno_write(uint8_t reg, uint8_t value)
             return 0;
         }
         imu_bus_flush();
-        task_delay(BNO_CHUNK_GAP);
+        timer_spin_ticks(BNO_CHUNK_GAP);
     }
     bno_recover();
     return -1;
@@ -178,7 +178,7 @@ static int bno_read(uint8_t reg, uint8_t *out, uint8_t len)
             return 0;
         }
         imu_bus_flush();
-        task_delay(BNO_CHUNK_GAP);
+        timer_spin_ticks(BNO_CHUNK_GAP);
     }
     bno_recover();
     return -1;
@@ -198,9 +198,9 @@ int imu_init(void)
 
     imu_bus_init();
     gpio_imu_reset(1);
-    task_delay(20);
+    timer_spin_ticks(20);
     gpio_imu_reset(0);
-    task_delay(700);
+    timer_spin_ticks(700);
     imu_bus_flush();
     if (bno_read(BNO_REG_CHIP_ID, &id, 1) != 0 || id != BNO_CHIP_ID) {
         return -1;
@@ -208,11 +208,11 @@ int imu_init(void)
     if (bno_write(BNO_REG_OPR, BNO_MODE_CONFIG) != 0) {
         return -1;
     }
-    task_delay(20);
+    timer_spin_ticks(20);
     if (bno_write(BNO_REG_OPR, BNO_MODE_NDOF) != 0) {
         return -1;
     }
-    task_delay(20);
+    timer_spin_ticks(20);
     return 0;
 }
 
@@ -222,7 +222,7 @@ int imu_init(void)
  * @param out Destination sample. Must not be NULL.
  * @return 0 on success, or -1 on timeout or protocol error.
  */
-int imu_read(struct imu_sample *out)
+int imu_hw_read(struct imu_sample *out)
 {
     uint8_t acc[6];
     uint8_t gyr[2];
@@ -251,7 +251,7 @@ int imu_read(struct imu_sample *out)
  * @param out Destination sample. Must not be NULL.
  * @return 0 on success, or -1 on timeout or protocol error.
  */
-int imu_read_euler(struct imu_euler *out)
+int imu_hw_read_euler(struct imu_euler *out)
 {
     uint8_t eul[6];
 

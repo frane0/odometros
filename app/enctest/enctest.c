@@ -71,7 +71,6 @@ void enctest_task(void *arg)
     int32_t prev1 = 0;
 
     (void)arg;
-    quad_init();
     quad_read(&sample);
     prev0 = sample.count[0];
     prev1 = sample.count[1];

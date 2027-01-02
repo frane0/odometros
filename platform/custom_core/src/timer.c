@@ -130,3 +130,21 @@ uint32_t timer_ticks(void)
 {
     return ticks;
 }
+
+/**
+ * @brief Busy-wait for a number of kernel ticks using the hardware timer.
+ *
+ * Safe inside a trap handler because it polls mtime instead of sleeping
+ * the current task. Used by the IMU driver while a syscall is in progress.
+ *
+ * @param ticks Number of kernel ticks to wait.
+ */
+void timer_spin_ticks(uint32_t ticks)
+{
+    uint64_t start = timer_mtime();
+    uint64_t wait = ((uint64_t)ticks * (uint64_t)CUSTOM_TIMEBASE_HZ) /
+                    (uint64_t)CONFIG_TICK_HZ;
+
+    while ((timer_mtime() - start) < wait) {
+    }
+}

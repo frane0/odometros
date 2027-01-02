@@ -81,7 +81,7 @@ void quad_irq(void)
  *
  * @param out Destination sample. Must not be NULL.
  */
-void quad_read(struct quad_sample *out)
+void quad_hw_read(struct quad_sample *out)
 {
     quad_snapshot();
     *out = latest;

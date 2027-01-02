@@ -3,11 +3,15 @@
 
 #include <stdint.h>
 
+/** Byte size of the trap frame allocated by trap_entry. */
+#define TRAP_FRAME_SIZE 144u
+
 /**
  * Saved integer context stored on a task stack across a trap or first start.
  *
- * Layout matches trap_entry in arch/riscv/trap/trap.S. Offsets 120 and 124
- * hold mepc and mstatus.
+ * Layout matches trap_entry in arch/riscv/trap/trap.S. Offsets 120, 124,
+ * and 128 hold mepc, mstatus, and the task stack pointer before the trap.
+ * The structure is padded to TRAP_FRAME_SIZE bytes.
  */
 struct trap_frame {
     uint32_t ra;
@@ -42,6 +46,8 @@ struct trap_frame {
     uint32_t t6;
     uint32_t mepc;
     uint32_t mstatus;
+    uint32_t sp;
+    uint32_t pad[3];
 };
 
 /**
@@ -56,15 +62,22 @@ void trap_init(void);
 /**
  * @brief Dispatch the current machine trap or interrupt.
  *
- * Timer interrupts increment the tick and run the scheduler. Machine
- * software and external interrupts are ignored. Illegal instructions are
- * logged and skipped. Environment calls from M-mode advance mepc by 4 so
- * yield, delay, exit, and mutex waits can resume. Any other cause is
- * logged and the hart spins.
+ * Timer interrupts increment the tick and run the scheduler. Environment
+ * calls from U-mode or M-mode are treated as syscalls. Access faults and
+ * illegal instructions from U-mode kill the faulting task. The same faults
+ * from M-mode halt the hart.
  *
  * @param frame Saved register image for the interrupted context. mepc in
  *              this frame may be updated before trap_entry restores it.
  */
 void trap_handler(struct trap_frame *frame);
+
+/**
+ * @brief Install the kernel IRQ stack used while traps are handled.
+ *
+ * Writes the top of the dedicated machine stack into mscratch. Must run
+ * before the first interrupt or syscall.
+ */
+void trap_set_kernel_stack(void);
 
 #endif

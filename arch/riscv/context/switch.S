@@ -5,14 +5,14 @@
     .type   sched_start_first, @function
 
 /**
- * @brief Switch stacks if the scheduler requested a context switch.
+ * @brief Switch the current task if the scheduler requested it.
  *
  * If sched_need_switch is clear, returns immediately. Otherwise clears the
- * flag, saves the current sp into sched_current->sp when a current task
- * exists, copies sched_next into sched_current, and loads sp from the new
- * task. Called from trap_entry after trap_handler().
+ * flag and copies sched_next into sched_current. The outgoing task frame
+ * was already stored in its TCB by trap_entry. Called from trap_entry
+ * after trap_handler(). The caller reloads sp from sched_current.
  *
- * No C parameters. Returns to trap_entry on the (possibly new) stack.
+ * No C parameters. Returns to trap_entry on the kernel stack.
  */
 sched_switch_if_needed:
     la      t0, sched_need_switch
@@ -20,30 +20,29 @@ sched_switch_if_needed:
     beqz    t1, 1f
     sw      zero, 0(t0)
 
-    la      t0, sched_current
-    lw      t1, 0(t0)
-    beqz    t1, 2f
-    sw      sp, 0(t1)
-
-2:
     la      t0, sched_next
     lw      t1, 0(t0)
     la      t2, sched_current
     sw      t1, 0(t2)
-    lw      sp, 0(t1)
 1:
     ret
 
 /**
  * @brief Enter the first scheduled task.
  *
- * Loads sp from sched_current, restores mepc, mstatus, and the integer
- * registers from that task's trap_frame, pops the 144-byte frame, and
- * mret into the task entry. Called from sched_start(). Does not return.
+ * Programs PMP for the selected task, loads its trap frame, restores
+ * mepc, mstatus, and the integer registers, then mret into the task
+ * entry. Called from sched_start(). Does not return.
  *
  * No C parameters.
  */
 sched_start_first:
+    addi    sp, sp, -16
+    sw      ra, 12(sp)
+    call    pmp_apply_current
+    lw      ra, 12(sp)
+    addi    sp, sp, 16
+
     la      t0, sched_current
     lw      t1, 0(t0)
     lw      sp, 0(t1)
@@ -84,5 +83,5 @@ sched_start_first:
     lw      t5,  112(sp)
     lw      t6,  116(sp)
 
-    addi    sp, sp, 144
+    lw      sp, 128(sp)
     mret

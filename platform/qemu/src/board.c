@@ -120,7 +120,7 @@ void quad_irq(void)
  *
  * @param out Destination sample. Must not be NULL.
  */
-void quad_read(struct quad_sample *out)
+void quad_hw_read(struct quad_sample *out)
 {
     fake_quad.count[0] += 2;
     fake_quad.count[1] += 2;
@@ -183,7 +183,7 @@ int imu_init(void)
  * @param out Destination sample. Must not be NULL.
  * @return Always 0. Gyro and accel are zero.
  */
-int imu_read(struct imu_sample *out)
+int imu_hw_read(struct imu_sample *out)
 {
     out->gyro_z = 0;
     out->accel[0] = 0;
@@ -199,7 +199,7 @@ int imu_read(struct imu_sample *out)
  * @param out Destination sample. Must not be NULL.
  * @return Always 0. Euler angles are zero.
  */
-int imu_read_euler(struct imu_euler *out)
+int imu_hw_read_euler(struct imu_euler *out)
 {
     out->yaw = 0;
     out->pitch = 0;

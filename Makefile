@@ -19,10 +19,11 @@ LDFLAGS    := $(ARCH_FLAGS) -nostdlib -nostartfiles -Wl,--gc-sections
 
 KERNEL_C := kernel/main.c kernel/task/task.c kernel/task/frame.c \
             kernel/sched/sched.c kernel/time/time.c kernel/sync/mutex.c \
-            kernel/kconsole.c kernel/console_fmt.c \
-            lib/fixed/fixed.c \
+            kernel/kconsole.c kernel/console_fmt.c kernel/pmp.c \
+            kernel/syscall.c \
+            lib/fixed/fixed.c lib/ulib/ulib.c \
             app/shell/shell.c app/demo/demo.c app/odometry/odometry.c \
-            app/enctest/enctest.c app/imutest/imutest.c \
+            app/enctest/enctest.c app/imutest/imutest.c app/iso/iso.c \
             arch/riscv/trap/trap.c
 KERNEL_S := arch/riscv/boot/start.S arch/riscv/trap/trap.S \
             arch/riscv/context/switch.S
@@ -38,7 +39,7 @@ SRCS_S   := $(KERNEL_S)
 QEMU     ?= qemu-system-riscv32
 # signal=off lets Ctrl+C reach the guest UART as 0x03. Ctrl-A C toggles
 # the monitor; Ctrl-A X quits QEMU.
-QEMU_FLAGS := -machine virt -cpu rv32 -m 128M -smp 1 -bios none \
+QEMU_FLAGS := -machine virt -cpu rv32,pmp=true -m 128M -smp 1 -bios none \
               -display none \
               -chardev stdio,id=serial0,mux=on,signal=off \
               -mon chardev=serial0,mode=readline \

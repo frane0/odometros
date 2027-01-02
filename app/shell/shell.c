@@ -3,6 +3,7 @@
 #include "demo.h"
 #include "enctest.h"
 #include "imutest.h"
+#include "iso.h"
 #include "kconsole.h"
 #include "odometry.h"
 #include "shell.h"
@@ -54,6 +55,7 @@ static void cmd_help(void)
     kconsole_puts("  odom    start the odometry task\n");
     kconsole_puts("  enc     start the encoder test task\n");
     kconsole_puts("  imu     start the IMU test task\n");
+    kconsole_puts("  iso     run the PMP isolation matrix\n");
     kconsole_puts("  Ctrl+C  stop demo, odometry, encoder, and IMU tasks\n");
 }
 
@@ -67,7 +69,7 @@ static void cmd_ps(void)
 {
     uint8_t i;
 
-    kconsole_puts("id  name    prio  state\n");
+    kconsole_puts("id  name    prio  priv  state\n");
     for (i = 0; i < CONFIG_MAX_TASKS; i++) {
         struct tcb *task = task_get(i);
 
@@ -79,6 +81,8 @@ static void cmd_ps(void)
         kconsole_puts(task->name != 0 ? task->name : "?");
         kconsole_puts("    ");
         kconsole_put_u32(task->priority);
+        kconsole_puts("     ");
+        kconsole_puts(task_priv_name(task->priv));
         kconsole_puts("     ");
         kconsole_puts(task_state_name(task->state));
         kconsole_puts("\n");
@@ -208,6 +212,10 @@ static void shell_exec(const char *line)
             kconsole_puts("started odom\n");
             task_yield();
         }
+        return;
+    }
+    if (str_eq(line, "iso")) {
+        iso_run();
         return;
     }
     if (str_eq(line, "imu")) {

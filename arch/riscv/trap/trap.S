@@ -6,11 +6,10 @@
 /**
  * @brief Machine-mode trap entry.
  *
- * Allocates a 144-byte trap_frame on the current stack, saves ra, gp, tp,
- * the temporary, saved, and argument registers, plus mepc and mstatus.
- * Passes the frame pointer in a0 to trap_handler(), then calls
- * sched_switch_if_needed(). Restores mepc, mstatus, and the saved
- * registers, pops the frame, and returns with mret.
+ * Saves a 144-byte trap_frame on the interrupted task stack, records the
+ * pre-trap stack pointer, then switches to the kernel IRQ stack held in
+ * mscratch. C handlers run on that kernel stack. After scheduling and PMP
+ * programming, restores the selected task frame and returns with mret.
  *
  * Entered from hardware via mtvec. No C parameters. Does not return to a
  * C caller.
@@ -53,11 +52,33 @@ trap_entry:
     sw      t0, 120(sp)
     csrr    t0, mstatus
     sw      t0, 124(sp)
+    addi    t0, sp, 144
+    sw      t0, 128(sp)
 
-    mv      a0, sp
+    la      t0, trap_frame_sp
+    sw      sp, 0(t0)
+
+    la      t1, sched_current
+    lw      t2, 0(t1)
+    beqz    t2, 1f
+    sw      sp, 0(t2)
+1:
+    csrr    sp, mscratch
+
+    lw      a0, 0(t0)
     call    trap_handler
     call    sched_switch_if_needed
+    call    pmp_apply_current
 
+    la      t0, sched_current
+    lw      t1, 0(t0)
+    beqz    t1, 2f
+    lw      sp, 0(t1)
+    j       3f
+2:
+    la      t0, trap_frame_sp
+    lw      sp, 0(t0)
+3:
     lw      t0, 120(sp)
     csrw    mepc, t0
     lw      t0, 124(sp)
@@ -94,7 +115,7 @@ trap_entry:
     lw      t5,  112(sp)
     lw      t6,  116(sp)
 
-    addi    sp, sp, 144
+    lw      sp, 128(sp)
     mret
 
     .size   trap_entry, . - trap_entry

@@ -52,6 +52,7 @@ int imutest_start(void)
     if (task_find("odom") != 0) {
         return -4;
     }
+    (void)imu_init();
     return task_create("imu", imutest_task, 0, CONFIG_PRIO_NORMAL);
 }
 
@@ -91,7 +92,7 @@ void imutest_task(void *arg)
     euler.roll = 0;
     euler.ok = 0;
 
-    if (imu_init() == 0) {
+    if (imu_read_euler(&euler) == 0) {
         imu_ok = 1;
         task_delay(100);
     }

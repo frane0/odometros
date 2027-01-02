@@ -43,6 +43,16 @@ int imu_init(void);
 int imu_read(struct imu_sample *out);
 
 /**
+ * @brief Read gyro Z and accelerometer axes from the platform driver.
+ *
+ * Machine-mode only. Used by the syscall handler.
+ *
+ * @param out Destination sample. Must not be NULL.
+ * @return 0 on success, or -1 on timeout or protocol error.
+ */
+int imu_hw_read(struct imu_sample *out);
+
+/**
  * @brief Read fused yaw, pitch, and roll.
  *
  * On the custom core this reads the BNO055 Euler registers. On QEMU it
@@ -52,6 +62,16 @@ int imu_read(struct imu_sample *out);
  * @return 0 on success, or -1 on timeout or protocol error.
  */
 int imu_read_euler(struct imu_euler *out);
+
+/**
+ * @brief Read fused yaw, pitch, and roll from the platform driver.
+ *
+ * Machine-mode only. Used by the syscall handler.
+ *
+ * @param out Destination sample. Must not be NULL.
+ * @return 0 on success, or -1 on timeout or protocol error.
+ */
+int imu_hw_read_euler(struct imu_euler *out);
 
 /**
  * @brief Platform UART0/IMU bus initialization.

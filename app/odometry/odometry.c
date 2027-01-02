@@ -1,7 +1,6 @@
 #include "config.h"
 #include "fixed.h"
 #include "imu.h"
-#include "irq.h"
 #include "kconsole.h"
 #include "odometry.h"
 #include "quad.h"
@@ -9,13 +8,6 @@
 #include "time.h"
 
 #include <stdint.h>
-
-static q16_t pose_x;
-static q16_t pose_y;
-static q16_t pose_theta;
-static int32_t prev_count[2];
-static int imu_ok;
-static int imu_present;
 
 /**
  * @brief Print a signed integer under the console lock.
@@ -59,10 +51,15 @@ static int32_t q16_to_mrad(q16_t radians)
  *
  * Format: $ODO,tick,x_mm,y_mm,theta_mrad,v_mm_s,omega_mrad_s,imu
  *
+ * @param pose_x Current X position in Q16.16 metres.
+ * @param pose_y Current Y position in Q16.16 metres.
+ * @param pose_theta Current heading in Q16.16 radians.
  * @param v Forward speed in Q16.16 m/s.
  * @param omega Yaw rate in Q16.16 rad/s.
+ * @param imu_ok Non-zero if the last IMU sample was valid.
  */
-static void odometry_publish(q16_t v, q16_t omega)
+static void odometry_publish(q16_t pose_x, q16_t pose_y, q16_t pose_theta,
+                             q16_t v, q16_t omega, int imu_ok)
 {
     kconsole_puts("$ODO,");
     kconsole_put_u32(time_ticks());
@@ -84,8 +81,10 @@ static void odometry_publish(q16_t v, q16_t omega)
 /**
  * @brief Start the odometry task if it is not already running.
  *
- * @return Task id on success, -2 if already running, or -3 if the task
- *         table is full.
+ * Initializes the IMU in machine mode before the U-mode task starts.
+ *
+ * @return Task id on success, -2 if already running, -3 if the task
+ *         table is full, or -4 if the IMU test task already owns the IMU.
  */
 int odometry_start(void)
 {
@@ -95,6 +94,7 @@ int odometry_start(void)
     if (task_find("imu") != 0) {
         return -4;
     }
+    (void)imu_init();
     return task_create("odom", odometry_task, 0, CONFIG_PRIO_NORMAL);
 }
 
@@ -116,8 +116,9 @@ int odometry_stop(void)
 /**
  * @brief Odometry task body.
  *
- * Initializes sensors, then periodically reads encoders and the IMU,
- * updates the Q16.16 pose, and prints a telemetry line.
+ * Periodically reads encoders and the IMU, updates the Q16.16 pose, and
+ * prints a telemetry line. Sensor drivers stay in the kernel; this task
+ * only uses syscalls.
  *
  * @param arg Unused.
  */
@@ -125,6 +126,9 @@ void odometry_task(void *arg)
 {
     struct quad_sample quad;
     struct imu_sample imu;
+    q16_t pose_x = 0;
+    q16_t pose_y = 0;
+    q16_t pose_theta = 0;
     q16_t radius = CONFIG_WHEEL_RADIUS_Q16;
     q16_t track = CONFIG_TRACK_WIDTH_Q16;
     q16_t cpr = q16_from_int(CONFIG_COUNTS_PER_REV);
@@ -132,25 +136,19 @@ void odometry_task(void *arg)
     q16_t alpha = CONFIG_FUSION_ALPHA_Q16;
     q16_t dt = q16_div(q16_from_int(CONFIG_ODOM_PERIOD_TICKS),
                        q16_from_int((int32_t)CONFIG_TICK_HZ));
+    int32_t prev_count[2];
+    int imu_ok = 0;
+    int imu_present = 0;
 
     (void)arg;
-    pose_x = 0;
-    pose_y = 0;
-    pose_theta = 0;
-    imu_ok = 0;
-    imu_present = 0;
-
-    quad_init();
-    quad_enable_irq();
-    irq_enable_cpu();
-    if (imu_init() == 0) {
-        imu_present = 1;
-        imu_ok = 1;
-    }
 
     quad_read(&quad);
     prev_count[0] = quad.count[0];
     prev_count[1] = quad.count[1];
+    if (imu_read(&imu) == 0) {
+        imu_present = 1;
+        imu_ok = 1;
+    }
     kconsole_puts(imu_ok ? "odom imu ok\n" : "odom imu missing\n");
 
     for (;;) {
@@ -201,6 +199,6 @@ void odometry_task(void *arg)
         pose_theta = q16_wrap_pi(pose_theta + dtheta);
         v = q16_div(ds, dt);
         omega = q16_div(dtheta, dt);
-        odometry_publish(v, omega);
+        odometry_publish(pose_x, pose_y, pose_theta, v, omega, imu_ok);
     }
 }

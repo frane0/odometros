@@ -2,11 +2,10 @@
 #include "demo.h"
 #include "kconsole.h"
 #include "mutex.h"
+#include "syscall.h"
 #include "task.h"
 
 #include <stdint.h>
-
-static struct mutex demo_lock;
 
 /**
  * @brief Compare two NUL-terminated strings.
@@ -54,9 +53,9 @@ static void low_task(void *arg)
 {
     (void)arg;
     for (;;) {
-        mutex_lock(&demo_lock);
+        mutex_lock(MUTEX_DEMO);
         kconsole_puts("L\n");
-        mutex_unlock(&demo_lock);
+        mutex_unlock(MUTEX_DEMO);
         task_delay(50);
     }
 }
@@ -71,9 +70,9 @@ static void high_task(void *arg)
     (void)arg;
     for (;;) {
         task_delay(120);
-        mutex_lock(&demo_lock);
+        mutex_lock(MUTEX_DEMO);
         kconsole_puts("H\n");
-        mutex_unlock(&demo_lock);
+        mutex_unlock(MUTEX_DEMO);
     }
 }
 
@@ -86,9 +85,9 @@ static void rr_a(void *arg)
 {
     (void)arg;
     for (;;) {
-        mutex_lock(&demo_lock);
+        mutex_lock(MUTEX_DEMO);
         kconsole_puts("A\n");
-        mutex_unlock(&demo_lock);
+        mutex_unlock(MUTEX_DEMO);
         task_delay(80);
     }
 }
@@ -102,9 +101,9 @@ static void rr_b(void *arg)
 {
     (void)arg;
     for (;;) {
-        mutex_lock(&demo_lock);
+        mutex_lock(MUTEX_DEMO);
         kconsole_puts("B\n");
-        mutex_unlock(&demo_lock);
+        mutex_unlock(MUTEX_DEMO);
         task_delay(80);
     }
 }
@@ -114,7 +113,7 @@ static void rr_b(void *arg)
  */
 void demo_init(void)
 {
-    mutex_init(&demo_lock);
+    mutex_init_table();
 }
 
 /**
@@ -163,7 +162,7 @@ int demo_start(const char *name)
  */
 void demo_forget_task(struct tcb *task)
 {
-    mutex_abandon(&demo_lock, task);
+    mutex_abandon_task(task);
 }
 
 /**

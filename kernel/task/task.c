@@ -1,4 +1,5 @@
 #include "config.h"
+#include "mutex.h"
 #include "sched.h"
 #include "task.h"
 #include "time.h"
@@ -6,7 +7,8 @@
 #include <stdint.h>
 
 static struct tcb tasks[CONFIG_MAX_TASKS];
-static uint8_t stacks[CONFIG_MAX_TASKS][CONFIG_TASK_STACK_SIZE] __attribute__((aligned(16)));
+uint8_t user_stacks[CONFIG_MAX_TASKS][CONFIG_TASK_STACK_SIZE]
+    __attribute__((section(".ustacks"), aligned(1024)));
 
 /**
  * @brief Build the initial trap frame for a newly created task.
@@ -66,23 +68,25 @@ void task_init(void)
     for (i = 0; i < CONFIG_MAX_TASKS; i++) {
         tasks[i].state = TASK_UNUSED;
         tasks[i].id = i;
-        tasks[i].stack = stacks[i];
+        tasks[i].stack = user_stacks[i];
+        tasks[i].priv = TASK_PRIV_U;
     }
 }
 
 /**
- * @brief Create a ready task in the first free slot.
+ * @brief Create a ready task with an explicit privilege.
  *
- * Builds an initial trap frame so the first switch enters entry(arg) and
- * returns through task_exit() if entry returns.
+ * Used to start the machine-mode shell. Other tasks should use task_create().
  *
  * @param name Debug name stored by pointer; the string must remain valid.
  * @param entry Task body. Called with arg as its only argument.
  * @param arg Opaque value passed to entry.
  * @param priority Scheduling priority. Higher numbers run first.
+ * @param priv TASK_PRIV_U or TASK_PRIV_M.
  * @return Task id in [0, CONFIG_MAX_TASKS) on success, or -1 if the table is full.
  */
-int task_create(const char *name, void (*entry)(void *), void *arg, uint8_t priority)
+int task_create_priv(const char *name, void (*entry)(void *), void *arg,
+                     uint8_t priority, uint8_t priv)
 {
     uint8_t i;
 
@@ -94,6 +98,7 @@ int task_create(const char *name, void (*entry)(void *), void *arg, uint8_t prio
             tasks[i].priority = priority;
             tasks[i].base_priority = priority;
             tasks[i].wake_tick = 0;
+            tasks[i].priv = (priv == TASK_PRIV_M) ? TASK_PRIV_M : TASK_PRIV_U;
             tasks[i].state = TASK_READY;
             trap_frame_init(&tasks[i]);
             return (int)i;
@@ -103,47 +108,67 @@ int task_create(const char *name, void (*entry)(void *), void *arg, uint8_t prio
 }
 
 /**
- * @brief Terminate the current task and switch away.
+ * @brief Create a ready U-mode task in the first free slot.
  *
- * Marks the current TCB TASK_UNUSED, requests a reschedule, and traps with
- * ecall. Does not return. Also used as the return address of every task.
+ * Builds an initial trap frame so the first switch enters entry(arg) in
+ * user mode and returns through task_exit() if entry returns.
+ *
+ * @param name Debug name stored by pointer; the string must remain valid.
+ * @param entry Task body. Called with arg as its only argument.
+ * @param arg Opaque value passed to entry.
+ * @param priority Scheduling priority. Higher numbers run first.
+ * @return Task id in [0, CONFIG_MAX_TASKS) on success, or -1 if the table is full.
  */
-void task_exit(void)
+int task_create(const char *name, void (*entry)(void *), void *arg, uint8_t priority)
 {
-    if (task_current() != 0) {
-        task_current()->state = TASK_UNUSED;
-    }
-    sched_request();
-    __asm__ volatile ("ecall");
-    for (;;) {
-    }
+    return task_create_priv(name, entry, arg, priority, TASK_PRIV_U);
 }
 
 /**
- * @brief Give up the CPU so another ready task can run.
- *
- * If the current task is TASK_RUNNING it is moved to TASK_READY. Then a
- * reschedule is requested and ecall enters the trap path.
+ * @brief Kernel-side exit used by the syscall handler.
  */
-void task_yield(void)
+void task_exit_now(void)
+{
+    if (task_current() != 0) {
+        mutex_abandon_task(task_current());
+        task_current()->state = TASK_UNUSED;
+        task_current()->wake_tick = 0;
+    }
+    sched_request();
+}
+
+/**
+ * @brief Kernel-side yield used by the syscall handler.
+ */
+void task_yield_now(void)
 {
     if (task_current() != 0 && task_current()->state == TASK_RUNNING) {
         task_current()->state = TASK_READY;
     }
     sched_request();
-    __asm__ volatile ("ecall");
 }
 
 /**
- * @brief Sleep the current task for a number of kernel ticks.
+ * @brief Mark the current U-mode task unused after a fault.
  *
- * Thin wrapper around time_delay().
- *
- * @param ticks Number of ticks to wait. 0 yields.
+ * Idle is left alive. The scheduler is asked to pick another task.
+ * Defined for the trap handler; not a syscall.
  */
-void task_delay(uint32_t ticks)
+void task_fault_kill(void)
 {
-    time_delay(ticks);
+    struct tcb *self = task_current();
+
+    if (self == 0) {
+        return;
+    }
+    if (self->name != 0 && self->name[0] == 'i' && self->name[1] == 'd' &&
+        self->name[2] == 'l' && self->name[3] == 'e' && self->name[4] == '\0') {
+        return;
+    }
+    mutex_abandon_task(self);
+    self->state = TASK_UNUSED;
+    self->wake_tick = 0;
+    sched_request();
 }
 
 /**
@@ -167,6 +192,17 @@ const char *task_state_name(uint8_t state)
     default:
         return "unknown";
     }
+}
+
+/**
+ * @brief Return "M" or "U" for a task privilege value.
+ *
+ * @param priv TASK_PRIV_M or TASK_PRIV_U.
+ * @return Static string "M" or "U".
+ */
+const char *task_priv_name(uint8_t priv)
+{
+    return (priv == TASK_PRIV_M) ? "M" : "U";
 }
 
 /**
@@ -225,9 +261,11 @@ int task_kill(uint8_t id)
         return -1;
     }
     if (task == task_current()) {
-        task_exit();
+        task_exit_now();
+        return 0;
     }
 
+    mutex_abandon_task(task);
     task->state = TASK_UNUSED;
     task->wake_tick = 0;
     sched_request();

@@ -11,6 +11,10 @@ enum task_state {
     TASK_BLOCKED     /**< Waiting on a delay or mutex. */
 };
 
+/** Privilege stored in struct tcb::priv and restored through mstatus.MPP. */
+#define TASK_PRIV_U 0u
+#define TASK_PRIV_M 3u
+
 /**
  * Task control block.
  *
@@ -28,6 +32,7 @@ struct tcb {
     uint8_t priority;        /**< Current priority, possibly boosted by a mutex. */
     uint8_t base_priority;   /**< Priority assigned at creation. */
     uint8_t state;           /**< One of enum task_state. */
+    uint8_t priv;            /**< TASK_PRIV_U or TASK_PRIV_M. */
 };
 
 /**
@@ -38,10 +43,10 @@ struct tcb {
 void task_init(void);
 
 /**
- * @brief Create a ready task in the first free slot.
+ * @brief Create a ready U-mode task in the first free slot.
  *
- * Builds an initial trap frame so the first switch enters entry(arg) and
- * returns through task_exit() if entry returns.
+ * Builds an initial trap frame so the first switch enters entry(arg) in
+ * user mode and returns through task_exit() if entry returns.
  *
  * @param name Debug name stored by pointer; the string must remain valid.
  * @param entry Task body. Called with arg as its only argument.
@@ -50,6 +55,21 @@ void task_init(void);
  * @return Task id in [0, CONFIG_MAX_TASKS) on success, or -1 if the table is full.
  */
 int task_create(const char *name, void (*entry)(void *), void *arg, uint8_t priority);
+
+/**
+ * @brief Create a ready task with an explicit privilege.
+ *
+ * Used to start the machine-mode shell. Other tasks should use task_create().
+ *
+ * @param name Debug name stored by pointer; the string must remain valid.
+ * @param entry Task body. Called with arg as its only argument.
+ * @param arg Opaque value passed to entry.
+ * @param priority Scheduling priority. Higher numbers run first.
+ * @param priv TASK_PRIV_U or TASK_PRIV_M.
+ * @return Task id in [0, CONFIG_MAX_TASKS) on success, or -1 if the table is full.
+ */
+int task_create_priv(const char *name, void (*entry)(void *), void *arg,
+                     uint8_t priority, uint8_t priv);
 
 /**
  * @brief Return the TCB of the currently running task.
@@ -77,8 +97,8 @@ void task_exit(void);
 /**
  * @brief Give up the CPU so another ready task can run.
  *
- * If the current task is TASK_RUNNING it is moved to TASK_READY. Then a
- * reschedule is requested and ecall enters the trap path.
+ * Issues SYS_YIELD. The kernel marks a running caller TASK_READY and
+ * switches if another task should run.
  */
 void task_yield(void);
 
@@ -101,6 +121,14 @@ void task_delay(uint32_t ticks);
 const char *task_state_name(uint8_t state);
 
 /**
+ * @brief Return "M" or "U" for a task privilege value.
+ *
+ * @param priv TASK_PRIV_M or TASK_PRIV_U.
+ * @return Static string "M" or "U".
+ */
+const char *task_priv_name(uint8_t priv);
+
+/**
  * @brief Stop a task that is not the caller.
  *
  * Idle cannot be killed. If the target is the current task, this behaves
@@ -119,5 +147,23 @@ int task_kill(uint8_t id);
  * @return Matching TCB, or NULL if no live task has that name.
  */
 struct tcb *task_find(const char *name);
+
+/**
+ * @brief Mark the current U-mode task unused after a fault.
+ *
+ * Idle is left alive. The scheduler is asked to pick another task.
+ * Defined for the trap handler; not a syscall.
+ */
+void task_fault_kill(void);
+
+/**
+ * @brief Kernel-side yield used by the syscall handler.
+ */
+void task_yield_now(void);
+
+/**
+ * @brief Kernel-side exit used by the syscall handler.
+ */
+void task_exit_now(void);
 
 #endif
